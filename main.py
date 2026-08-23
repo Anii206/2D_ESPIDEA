@@ -1,37 +1,57 @@
 """
-2D ESPIDEA - Architectural Floor Plan GUI App Entry Point
+ESPIDEA - 2D Architectural Desktop Studio Entry Point
+Supports PyQt6 / PySide6 with seamless native Tkinter fallback.
 """
 
 import sys
 import ctypes
-import tkinter as tk
 
 from espidea import enable_high_dpi
-from espidea.gui.app import FloorPlanApp
+
+# Attempt Qt6 imports (PyQt6 or PySide6)
+USE_QT = False
+try:
+    from PyQt6.QtWidgets import QApplication
+    from espidea.gui.pyqt_app import PyQtFloorPlanApp
+    USE_QT = True
+except ImportError:
+    try:
+        from PySide6.QtWidgets import QApplication
+        from espidea.gui.pyqt_app import PyQtFloorPlanApp
+        USE_QT = True
+    except ImportError:
+        import tkinter as tk
+        from espidea.gui.app import FloorPlanApp
 
 def main():
     enable_high_dpi()
 
-    root = tk.Tk()
+    if USE_QT:
+        app = QApplication(sys.argv)
+        app.setStyle("Fusion")
 
-    # Query & Set DPI scaling factor for crisp high-DPI font & vector rendering on Windows 11
-    if sys.platform == "win32":
+        window = PyQtFloorPlanApp()
+        window.showMaximized()
+
+        sys.exit(app.exec())
+    else:
+        root = tk.Tk()
+        if sys.platform == "win32":
+            try:
+                hdc = ctypes.windll.user32.GetDC(0)
+                dpi = ctypes.windll.gdi32.GetDeviceCaps(hdc, 88)
+                ctypes.windll.user32.ReleaseDC(0, hdc)
+                if dpi > 0:
+                    root.tk.call('tk', 'scaling', dpi / 72.0)
+            except Exception:
+                pass
         try:
-            hdc = ctypes.windll.user32.GetDC(0)
-            dpi = ctypes.windll.gdi32.GetDeviceCaps(hdc, 88)  # LOGPIXELSX
-            ctypes.windll.user32.ReleaseDC(0, hdc)
-            if dpi > 0:
-                root.tk.call('tk', 'scaling', dpi / 72.0)
+            root.state("zoomed")
         except Exception:
             pass
 
-    try:
-        root.state("zoomed")  # Start maximised on Windows
-    except Exception:
-        pass
-
-    app = FloorPlanApp(root)
-    root.mainloop()
+        app = FloorPlanApp(root)
+        root.mainloop()
 
 if __name__ == "__main__":
     main()
