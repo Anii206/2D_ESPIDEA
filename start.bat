@@ -23,7 +23,7 @@ if "%choice%"=="3" goto end
 cls
 echo Starting Native Desktop GUI Application...
 echo.
-py floor_plan_gui.py
+py main.py
 goto end
 
 :generate_assets
