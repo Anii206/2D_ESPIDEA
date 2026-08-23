@@ -1,6 +1,6 @@
-# ESPIDEA — Architectural Floor Plan Studio
+# ESPIDEA — Architectural Floor Plan Studio (PyQt6)
 
-A professional High-DPI 2D Architectural Floor Plan Studio and Desktop Application built with Python and Tkinter.
+A professional High-DPI 2D Architectural Floor Plan Studio and Desktop Application built with Python and **PyQt6**.
 
 ---
 
@@ -31,8 +31,12 @@ py export_assets.py
 │   ├── models/                          # Data Models (Room, SubRoom, Elements)
 │   ├── data/                            # Architectural Layout Definitions
 │   ├── renderers/                       # High-DPI Canvas & SVG Export Engines
-│   └── gui/                             # Application GUI Subsystem
-├── main.py                              # Desktop Application Entry Point
+│   └── gui/                             # PyQt6 GUI Application Subsystem
+│       ├── pyqt_app.py                  # PyQt6 QMainWindow Controller
+│       ├── pyqt_canvas.py               # QWidget Anti-Aliased Vector Canvas
+│       ├── pyqt_sidebar.py              # PyQt6 QFrame Sidebar & QTreeWidget
+│       └── pyqt_dialogs.py              # Custom Room QDialog
+├── main.py                              # Desktop Application Entry Point (PyQt6)
 ├── export_assets.py                     # Asset Export CLI Tool
 ├── first_floor_architectural_plan.svg   # Exported Vector Architectural Plan
 ├── launch.bat                           # Windows 1-Click Studio Launcher
