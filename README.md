@@ -1,50 +1,41 @@
-# 2D ESPIDEA - Architectural Floor Plan GUI & Package
+# ESPIDEA — Architectural Floor Plan Studio
 
-A modular, High-DPI 2D First Floor Building Layout Generator & Desktop GUI application written in Python.
+A professional High-DPI 2D Architectural Floor Plan Studio and Desktop Application built with Python and Tkinter.
 
 ---
 
-## 🌟 Quick Start (Windows)
-Double-click `start.bat` or run:
+## 🚀 Getting Started
+
+### 1. Launch Desktop Application (Windows)
+Double-click `launch.bat` or execute in terminal:
 ```cmd
-start.bat
+launch.bat
 ```
-or run directly via Python:
+Alternatively, launch directly via Python:
 ```bash
 py main.py
 ```
 
+### 2. Export Architectural Vector Assets
+Run the asset export tool to generate SVG architectural plans:
+```bash
+py export_assets.py
+```
+
 ---
 
-## 📁 Modular Folder Structure
+## 📁 Repository Structure
 ```
 2D_ESPIDEA/
-├── espidea/                     # Core Python Architectural Package
-│   ├── __init__.py              # Package init & Windows 11 High-DPI awareness
-│   ├── models/                  # Architectural Data Models
-│   │   ├── room.py              # Room & SubRoom classes
-│   │   └── elements.py          # Door, WindowSegment, Furniture classes
-│   ├── data/                    # Building Layout Definitions
-│   │   └── first_floor.py       # 30x20m First Floor layout builder
-│   ├── renderers/               # Drawing & Export Engines
-│   │   ├── canvas_renderer.py   # High-DPI Tkinter Canvas renderer
-│   │   └── svg_exporter.py      # Vector SVG exporter
-│   └── gui/                     # Desktop GUI Subsystem
-│       ├── app.py               # Main Tkinter App controller
-│       ├── sidebar.py           # Metrics, layer toggles, legend & treeview
-│       ├── toolbar.py           # Top navigation toolbar & status bar
-│       └── dialogs.py           # Custom Room creation dialog
-├── main.py                      # Application entry point
-├── generate_floor_plan.py       # Standalone CLI asset generator
-├── start.bat                    # Windows 1-click launcher
-└── README.md                    # Project documentation
+├── espidea/                             # Core Architectural Package
+│   ├── models/                          # Data Models (Room, SubRoom, Elements)
+│   ├── data/                            # Architectural Layout Definitions
+│   ├── renderers/                       # High-DPI Canvas & SVG Export Engines
+│   └── gui/                             # Application GUI Subsystem
+├── main.py                              # Desktop Application Entry Point
+├── export_assets.py                     # Asset Export CLI Tool
+├── first_floor_architectural_plan.svg   # Exported Vector Architectural Plan
+├── launch.bat                           # Windows 1-Click Studio Launcher
+├── .gitignore                           # Git ignore rules
+└── README.md                            # Studio Documentation
 ```
-
----
-
-## 🏛️ Building Layout Specifications (30m x 20m = 480 m²)
-- **Front Zone**: Verandah, Double Garage, Laundry & Utility, Grand Entry Foyer, Home Theatre.
-- **Left Wing**: Master Bedroom Suite (Ensuite, Walk-in Closet, Sitting Alcove).
-- **Centre**: Open-Plan Living & Kitchen (Island, Pantry, Dining Bay).
-- **Right Wing**: Bedroom 3 Junior Master (Ensuite, Wardrobe), Bedroom 4 (Wardrobe).
-- **Rear Zone**: Home Gym (Shower), Central Corridor & Stair Hub (Stairs, Guest WC), Kids Playroom (Storage, Reading Nook), Rear Terrace (BBQ, Outdoor Lounge).
