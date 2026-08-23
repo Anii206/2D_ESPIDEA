@@ -2,7 +2,15 @@
 
 A 2D First Floor Building Layout Generator & Interactive Desktop GUI built in Python.
 
-## 🌟 Features
+## 🌟 Quick Start (Windows)
+Double-click `start.bat` or run in terminal:
+```cmd
+start.bat
+```
+
+---
+
+## 🚀 Features
 - **Native Python Desktop GUI (`floor_plan_gui.py`)**: Built with standard Python `tkinter` (no browser required).
 - **Rooms & Nested Sub-Rooms Architecture**:
   - **Master Bedroom Suite**: Includes Master Ensuite Bathroom & Walk-in Closet.
@@ -20,21 +28,8 @@ A 2D First Floor Building Layout Generator & Interactive Desktop GUI built in Py
 
 ---
 
-## 🚀 How to Run
-
-### 1. Launch Native Desktop GUI Application (Tkinter)
-```bash
-py floor_plan_gui.py
-```
-
-### 2. Run Headless Floor Plan & Vector Generator
-```bash
-py generate_floor_plan.py
-```
-
----
-
 ## 🛠️ Repository Structure
+- `start.bat` - Windows 1-click launcher script.
 - `floor_plan_gui.py` - Desktop GUI application.
 - `generate_floor_plan.py` - Floor plan builder & SVG exporter.
 - `first_floor_plan.svg` - Vector architectural plan output.
