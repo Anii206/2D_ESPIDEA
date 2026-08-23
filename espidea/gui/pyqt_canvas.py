@@ -1,16 +1,15 @@
 """
-PyQt6 Architectural Canvas Engine - Doors & Windows Only
-Renders High-DPI vector floor plans showing only doors and windows.
+PyQt6 Architectural Canvas Engine - Walls, Doors & Windows
+Renders High-DPI vector floor plans showing walls, doors, and windows.
 """
 
-import math
 from PyQt6.QtCore import Qt, QPointF, QRectF, pyqtSignal
-from PyQt6.QtGui import QPainter, QPen, QBrush, QColor, QFont
+from PyQt6.QtGui import QPainter, QPen, QBrush, QColor
 from PyQt6.QtWidgets import QWidget
 
 class ArchitecturalCanvas(QWidget):
     elementSelected = pyqtSignal(object)
-    roomSelected = pyqtSignal(object)  # Alias for backward compatibility
+    roomSelected = pyqtSignal(object)
     statusMessage = pyqtSignal(str)
 
     def __init__(self, parent=None, b_width=30.0, b_height=20.0):
@@ -25,23 +24,25 @@ class ArchitecturalCanvas(QWidget):
 
         self.sel_elem = None
         self.sel_room = None
-        self.rooms = []
+        self.walls = []
         self.doors = []
         self.windows = []
         self.furniture = []
+        self.rooms = []
 
         self.toggles = {
+            "walls": True,
             "doors": True,
             "windows": True,
         }
 
         self.setMouseTracking(True)
 
-    def set_data(self, rooms, doors, windows, furniture):
-        self.rooms = rooms
+    def set_data(self, walls, doors, windows, furniture=None):
+        self.walls = walls
         self.doors = doors
         self.windows = windows
-        self.furniture = furniture
+        self.furniture = furniture or []
         self.update()
 
     def set_toggle(self, key, value):
@@ -68,20 +69,83 @@ class ArchitecturalCanvas(QWidget):
         # Background
         painter.fillRect(self.rect(), QColor("#f8fafc"))
 
-        # ① Windows
-        if self.toggles.get("windows", True):
-            self._draw_windows(painter)
+        # ① Walls
+        if self.toggles.get("walls", True):
+            self._draw_walls(painter)
 
         # ② Doors & Swing Arcs
         if self.toggles.get("doors", True):
             self._draw_doors(painter)
+
+        # ③ Windows
+        if self.toggles.get("windows", True):
+            self._draw_windows(painter)
+
+    def _draw_walls(self, painter):
+        for w in self.walls:
+            x1, y1 = self.w2s(w.x1, w.y1)
+            x2, y2 = self.w2s(w.x2, w.y2)
+            is_selected = (w is self.sel_elem)
+            color = QColor("#f59e0b" if is_selected else ("#0f172a" if w.wall_type == "exterior" else "#334155"))
+            width = 4.5 if w.wall_type == "exterior" else 3.0
+            pen = QPen(color, width)
+            pen.setCapStyle(Qt.PenCapStyle.SquareCap)
+            painter.setPen(pen)
+            painter.drawLine(QPointF(x1, y1), QPointF(x2, y2))
+
+    def _draw_doors(self, painter):
+        for d in self.doors:
+            dw = d.width * self.scale
+            is_selected = (d is self.sel_elem)
+            leaf_color = QColor("#f59e0b" if is_selected else "#ef4444")
+            arc_color = QColor("#fde68a" if is_selected else "#fca5a5")
+            bw = 3.5 if is_selected else 2.5
+
+            if d.orientation == "h":
+                hx, hy = self.w2s(d.x, d.y)
+                ex, _  = self.w2s(d.x + d.width, d.y)
+
+                # Wall opening gap
+                painter.setPen(QPen(QColor("#f8fafc"), 6))
+                painter.drawLine(QPointF(hx, hy), QPointF(ex, hy))
+
+                # Door leaf
+                painter.setPen(QPen(leaf_color, bw))
+                painter.drawLine(QPointF(hx, hy), QPointF(ex, hy))
+
+                # Arc
+                pen = QPen(arc_color, 1.2, Qt.PenStyle.DashLine)
+                painter.setPen(pen)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                sd = d.swing_dir
+                start_angle = 0 if sd > 0 else 90
+                painter.drawArc(QRectF(hx - dw, hy - dw, dw * 2, dw * 2), start_angle * 16, 90 * 16)
+            else:
+                hx, hy = self.w2s(d.x, d.y)
+                _,  ey = self.w2s(d.x, d.y - d.width)
+
+                # Wall opening gap
+                painter.setPen(QPen(QColor("#f8fafc"), 6))
+                painter.drawLine(QPointF(hx, hy), QPointF(hx, ey))
+
+                # Door leaf
+                painter.setPen(QPen(leaf_color, bw))
+                painter.drawLine(QPointF(hx, hy), QPointF(hx, ey))
+
+                # Arc
+                pen = QPen(arc_color, 1.2, Qt.PenStyle.DashLine)
+                painter.setPen(pen)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                sd = d.swing_dir
+                start_angle = 270 if sd > 0 else 180
+                painter.drawArc(QRectF(hx - dw, hy - dw, dw * 2, dw * 2), start_angle * 16, 90 * 16)
 
     def _draw_windows(self, painter):
         for w in self.windows:
             is_selected = (w is self.sel_elem)
             stroke_color = QColor("#f59e0b" if is_selected else "#0284c7")
             fill_color = QColor("#fef3c7" if is_selected else "#bae6fd")
-            bw = 3.0 if is_selected else 2.0
+            bw = 2.5 if is_selected else 2.0
 
             painter.setPen(QPen(stroke_color, bw))
             painter.setBrush(QBrush(fill_color))
@@ -99,49 +163,13 @@ class ArchitecturalCanvas(QWidget):
                 painter.drawRect(rect)
                 painter.drawLine(QPointF(x, y1), QPointF(x, y2))
 
-    def _draw_doors(self, painter):
-        for d in self.doors:
-            dw = d.width * self.scale
-            is_selected = (d is self.sel_elem)
-            leaf_color = QColor("#f59e0b" if is_selected else "#ef4444")
-            arc_color = QColor("#fde68a" if is_selected else "#fca5a5")
-            bw = 3.5 if is_selected else 2.5
-
-            painter.setPen(QPen(leaf_color, bw))
-
-            if d.orientation == "h":
-                hx, hy = self.w2s(d.x, d.y)
-                ex, _  = self.w2s(d.x + d.width, d.y)
-                painter.drawLine(QPointF(hx, hy), QPointF(ex, hy))  # door leaf
-
-                # Arc
-                pen = QPen(arc_color, 1.2, Qt.PenStyle.DashLine)
-                painter.setPen(pen)
-                painter.setBrush(Qt.BrushStyle.NoBrush)
-                sd = d.swing_dir
-                start_angle = 0 if sd > 0 else 90
-                painter.drawArc(QRectF(hx - dw, hy - dw, dw * 2, dw * 2), start_angle * 16, 90 * 16)
-            else:
-                hx, hy = self.w2s(d.x, d.y)
-                _,  ey = self.w2s(d.x, d.y - d.width)
-                painter.drawLine(QPointF(hx, hy), QPointF(hx, ey))
-
-                pen = QPen(arc_color, 1.2, Qt.PenStyle.DashLine)
-                painter.setPen(pen)
-                painter.setBrush(Qt.BrushStyle.NoBrush)
-                sd = d.swing_dir
-                start_angle = 270 if sd > 0 else 180
-                painter.drawArc(QRectF(hx - dw, hy - dw, dw * 2, dw * 2), start_angle * 16, 90 * 16)
-
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             self._drag_start = event.position()
             wx, wy = self.s2w(event.position().x(), event.position().y())
 
-            # Detect click on doors or windows
             hit = None
-            tol = 0.5  # hit tolerance in meters
-            # Check doors
+            tol = 0.5
             for d in self.doors:
                 if d.orientation == "h":
                     if (d.x - tol <= wx <= d.x + d.width + tol) and (d.y - tol <= wy <= d.y + tol):
@@ -152,7 +180,6 @@ class ArchitecturalCanvas(QWidget):
                         hit = d
                         break
 
-            # Check windows if no door hit
             if not hit:
                 for w in self.windows:
                     if w.orientation == "h":

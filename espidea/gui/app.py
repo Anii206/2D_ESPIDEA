@@ -1,5 +1,5 @@
 """
-FloorPlanApp Main Application Controller - Doors & Windows Only
+FloorPlanApp Main Application Controller - Walls, Doors & Windows
 """
 
 import tkinter as tk
@@ -10,7 +10,7 @@ from ..renderers.canvas_renderer import CanvasRenderer
 from ..renderers.svg_exporter import export_svg
 from .sidebar import SidebarComponent
 from .toolbar import ToolbarComponent
-from ..models.elements import Door, WindowSegment
+from ..models.elements import Wall, Door, WindowSegment
 
 class FloorPlanApp:
     B_WIDTH  = 30.0
@@ -18,7 +18,7 @@ class FloorPlanApp:
 
     def __init__(self, root):
         self.root = root
-        self.root.title("2D ESPIDEA — Architectural Doors & Windows Studio")
+        self.root.title("2D ESPIDEA — Architectural Studio (Walls, Doors & Windows)")
         self.root.geometry("1440x860")
         self.root.minsize(1100, 720)
         self.root.configure(bg="#0f172a")
@@ -32,12 +32,13 @@ class FloorPlanApp:
 
         # Display Toggles
         self.vars = {
+            "show_walls":   tk.BooleanVar(value=True),
             "show_doors":   tk.BooleanVar(value=True),
             "show_windows": tk.BooleanVar(value=True),
         }
 
         # Load Layout Data
-        self.rooms, self.doors, self.windows, self.furniture = build_floor_data()
+        self.walls, self.doors, self.windows, self.furniture = build_floor_data()
 
         self._setup_styles()
         self._build_ui()
@@ -45,8 +46,8 @@ class FloorPlanApp:
         # Canvas Renderer Instance
         self.renderer = CanvasRenderer(self.canvas, self.B_WIDTH, self.B_HEIGHT)
 
-        self.sidebar_comp.update_metrics(self.B_WIDTH, self.B_HEIGHT, self.doors, self.windows)
-        self.sidebar_comp.populate_tree(self.doors, self.windows)
+        self.sidebar_comp.update_metrics(self.B_WIDTH, self.B_HEIGHT, self.walls, self.doors, self.windows)
+        self.sidebar_comp.populate_tree(self.walls, self.doors, self.windows)
         self.draw()
 
     def _setup_styles(self):
@@ -111,8 +112,10 @@ class FloorPlanApp:
             "pan_x":        self.pan_x,
             "pan_y":        self.pan_y,
             "sel_elem":     self.sel_elem,
+            "walls":        self.walls,
             "doors":        self.doors,
             "windows":      self.windows,
+            "show_walls":   self.vars["show_walls"].get(),
             "show_doors":   self.vars["show_doors"].get(),
             "show_windows": self.vars["show_windows"].get(),
         }
@@ -150,6 +153,14 @@ class FloorPlanApp:
                         hit = w
                         break
 
+        if not hit:
+            for wl in self.walls:
+                min_x, max_x = min(wl.x1, wl.x2) - tol, max(wl.x1, wl.x2) + tol
+                min_y, max_y = min(wl.y1, wl.y2) - tol, max(wl.y1, wl.y2) + tol
+                if min_x <= wx <= max_x and min_y <= wy <= max_y:
+                    hit = wl
+                    break
+
         if hit is not self.sel_elem:
             self.sel_elem = hit
             self.draw()
@@ -163,8 +174,13 @@ class FloorPlanApp:
                 self.toolbar_comp.set_status(
                     f"Selected: Window @ ({hit.x:.1f}m, {hit.y:.1f}m)  |  Width: {hit.width}m  |  Orientation: {orient_str}"
                 )
+            elif isinstance(hit, Wall):
+                w_type = "Exterior Wall" if hit.wall_type == "exterior" else "Interior Wall"
+                self.toolbar_comp.set_status(
+                    f"Selected: {w_type} from ({hit.x1:.1f}m, {hit.y1:.1f}m) to ({hit.x2:.1f}m, {hit.y2:.1f}m)"
+                )
             else:
-                self.toolbar_comp.set_status("Click a door or window to inspect its properties.")
+                self.toolbar_comp.set_status("Click an element to inspect its properties.")
 
     def _on_drag(self, e):
         if self._drag:
@@ -218,7 +234,15 @@ class FloorPlanApp:
         if not sel:
             return
         iid = sel[0]
-        if iid.startswith("door_"):
+        if iid.startswith("wall_"):
+            idx = int(iid.split("_")[1])
+            if 0 <= idx < len(self.walls):
+                self.sel_elem = self.walls[idx]
+                w = self.sel_elem
+                w_type = "Exterior Wall" if w.wall_type == "exterior" else "Interior Wall"
+                self.toolbar_comp.set_status(f"{w_type} #{idx+1} from ({w.x1:.1f}m,{w.y1:.1f}m) to ({w.x2:.1f}m,{w.y2:.1f}m)")
+                self.draw()
+        elif iid.startswith("door_"):
             idx = int(iid.split("_")[1])
             if 0 <= idx < len(self.doors):
                 self.sel_elem = self.doors[idx]
@@ -243,5 +267,5 @@ class FloorPlanApp:
         )
         if not path:
             return
-        export_svg(path, doors=self.doors, windows=self.windows, b_width=self.B_WIDTH, b_height=self.B_HEIGHT)
+        export_svg(path, walls=self.walls, doors=self.doors, windows=self.windows, b_width=self.B_WIDTH, b_height=self.B_HEIGHT)
         messagebox.showinfo("Exported", f"SVG saved to:\n{path}")

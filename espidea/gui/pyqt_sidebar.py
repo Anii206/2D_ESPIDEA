@@ -1,16 +1,15 @@
 """
-PyQt6 Sidebar Component (Metrics, Legend, Layer Toggles, TreeWidget) - Doors & Windows Only
+PyQt6 Sidebar Component (Metrics, Legend, Layer Toggles, TreeWidget) - Walls, Doors & Windows
 """
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QFrame, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox, QPushButton,
-    QTreeWidget, QTreeWidgetItem, QHeaderView, QWidget
+    QTreeWidget, QTreeWidgetItem, QHeaderView
 )
 
 class PyQtSidebar(QFrame):
     layerToggled = pyqtSignal(str, bool)
-    addRoomRequested = pyqtSignal()
     exportSvgRequested = pyqtSignal()
     resetViewRequested = pyqtSignal()
     elementSelected = pyqtSignal(object)
@@ -87,7 +86,7 @@ class PyQtSidebar(QFrame):
         title.setStyleSheet("font-size: 16px; font-weight: bold; color: #38bdf8;")
         layout.addWidget(title)
 
-        subtitle = QLabel("Doors & Windows Inspector")
+        subtitle = QLabel("Walls, Doors & Windows Inspector")
         subtitle.setStyleSheet("font-size: 11px; color: #94a3b8;")
         layout.addWidget(subtitle)
 
@@ -111,8 +110,9 @@ class PyQtSidebar(QFrame):
 
         self.cb_map = {}
         layers = [
-            ("Doors & Swings", "doors"),
-            ("Windows",        "windows"),
+            ("Structural Walls", "walls"),
+            ("Doors & Swings",   "doors"),
+            ("Windows",          "windows"),
         ]
         for label_text, key in layers:
             cb = QCheckBox(label_text)
@@ -140,42 +140,46 @@ class PyQtSidebar(QFrame):
         layout.addWidget(tree_title)
 
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(["Element", "Position", "Width"])
+        self.tree.setHeaderLabels(["Element", "Position", "Span/Width"])
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self.tree.header().setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         self.tree.itemSelectionChanged.connect(self._on_tree_sel)
         layout.addWidget(self.tree)
 
-    def update_metrics(self, b_width, b_height, doors, windows=None):
-        if windows is None and isinstance(doors, list):
-            # rooms passed
-            windows = []
-        total_doors = len(doors) if doors else 0
-        total_windows = len(windows) if windows else 0
+    def update_metrics(self, b_width, b_height, walls, doors, windows):
+        total_walls = len(walls)
+        total_doors = len(doors)
+        total_windows = len(windows)
         self.metrics_lbl.setText(
             f"Footprint: {b_width} m x {b_height} m\n"
-            f"Total Doors: {total_doors}\n"
-            f"Total Windows: {total_windows}"
+            f"Structural Walls: {total_walls}\n"
+            f"Doors: {total_doors} | Windows: {total_windows}"
         )
 
-    def populate_tree(self, doors, windows=None):
-        if windows is None:
-            windows = []
+    def populate_tree(self, walls, doors, windows):
         self.tree.clear()
+
+        # Walls group
+        walls_item = QTreeWidgetItem(self.tree, [f"Walls ({len(walls)})", "", ""])
+        for idx, w in enumerate(walls):
+            w_type = "Ext" if w.wall_type == "exterior" else "Int"
+            span = round(((w.x2 - w.x1)**2 + (w.y2 - w.y1)**2)**0.5, 1)
+            child = QTreeWidgetItem(walls_item, [f"Wall #{idx+1} ({w_type})", f"({w.x1:.1f},{w.y1:.1f})", f"{span}m"])
+            child.setData(0, Qt.ItemDataRole.UserRole, w)
 
         # Doors group
         doors_item = QTreeWidgetItem(self.tree, [f"Doors ({len(doors)})", "", ""])
         for idx, d in enumerate(doors):
             orient_str = "H" if d.orientation == "h" else "V"
-            child = QTreeWidgetItem(doors_item, [f"Door #{idx+1} ({orient_str})", f"({d.x:.1f}, {d.y:.1f})", f"{d.width}m"])
+            child = QTreeWidgetItem(doors_item, [f"Door #{idx+1} ({orient_str})", f"({d.x:.1f},{d.y:.1f})", f"{d.width}m"])
             child.setData(0, Qt.ItemDataRole.UserRole, d)
 
         # Windows group
         win_item = QTreeWidgetItem(self.tree, [f"Windows ({len(windows)})", "", ""])
         for idx, w in enumerate(windows):
             orient_str = "H" if w.orientation == "h" else "V"
-            child = QTreeWidgetItem(win_item, [f"Window #{idx+1} ({orient_str})", f"({w.x:.1f}, {w.y:.1f})", f"{w.width}m"])
+            child = QTreeWidgetItem(win_item, [f"Window #{idx+1} ({orient_str})", f"({w.x:.1f},{w.y:.1f})", f"{w.width}m"])
             child.setData(0, Qt.ItemDataRole.UserRole, w)
 
         self.tree.expandAll()

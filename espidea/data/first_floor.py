@@ -1,13 +1,47 @@
 """
-First Floor Architectural Layout Data Builder - Doors and Windows Only
+First Floor Architectural Layout Data Builder - Walls, Doors, and Windows
 Building Footprint: 30.0m wide x 20.0m deep
 """
 
-from ..models.elements import Door, WindowSegment
+from ..models.elements import Wall, Door, WindowSegment
 
 def build_floor_data():
-    rooms     = []
-    furniture = []
+    # ═══════════════════════════════════════════
+    # WALLS (Exterior & Interior Structural Walls)
+    # ═══════════════════════════════════════════
+    walls = [
+        # Exterior Boundary Walls (Perimeter)
+        Wall(0.0,  0.0, 30.0,  0.0, "exterior"),
+        Wall(30.0, 0.0, 30.0, 20.0, "exterior"),
+        Wall(30.0, 20.0, 0.0, 20.0, "exterior"),
+        Wall(0.0, 20.0,  0.0,  0.0, "exterior"),
+
+        # Front Zone Interior Walls
+        Wall(0.0,  2.5, 30.0,  2.5, "interior"),
+        Wall(8.0,  2.5,  8.0,  5.0, "interior"),
+        Wall(12.0, 2.5, 12.0,  5.0, "interior"),
+        Wall(20.0, 2.5, 20.0,  5.0, "interior"),
+
+        # Zone Divider y = 5.0 (Front to Middle Zone)
+        Wall(0.0,  5.0, 30.0,  5.0, "interior"),
+
+        # Middle Zone Interior Walls
+        Wall(10.0,  5.0, 10.0, 13.0, "interior"),
+        Wall(22.0,  5.0, 22.0, 13.0, "interior"),
+        Wall(22.0,  9.0, 30.0,  9.0, "interior"),
+        Wall(0.0,   8.5,  3.5,  8.5, "interior"),
+        Wall(3.5,   5.0,  3.5,  8.5, "interior"),
+
+        # Zone Divider y = 13.0 (Middle to Rear Zone)
+        Wall(0.0,  13.0, 30.0, 13.0, "interior"),
+
+        # Rear Zone Interior Walls
+        Wall(10.0, 13.0, 10.0, 18.0, "interior"),
+        Wall(22.0, 13.0, 22.0, 18.0, "interior"),
+
+        # Rear Terrace Divider Wall y = 18.0
+        Wall(0.0,  18.0, 30.0, 18.0, "interior"),
+    ]
 
     # ═══════════════════════════════════════════
     # DOORS
@@ -78,4 +112,5 @@ def build_floor_data():
         WindowSegment(30.0, 16.0, 2.0, "v"),
     ]
 
-    return rooms, doors, windows, furniture
+    furniture = []
+    return walls, doors, windows, furniture

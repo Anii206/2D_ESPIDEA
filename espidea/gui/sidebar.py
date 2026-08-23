@@ -1,5 +1,5 @@
 """
-Sidebar Component (Metrics, Legend, Layer Toggles, Elements Treeview) - Doors & Windows Only
+Sidebar Component (Metrics, Legend, Layer Toggles, Elements Treeview) - Walls, Doors & Windows
 """
 
 import tkinter as tk
@@ -17,7 +17,7 @@ class SidebarComponent:
         sb = self.frame
 
         ttk.Label(sb, text="2D ESPIDEA ARCHITECT", style="H1.TLabel").pack(anchor="w")
-        ttk.Label(sb, text="Doors & Windows Inspector", style="Muted.TLabel").pack(anchor="w", pady=(2, 12))
+        ttk.Label(sb, text="Walls, Doors & Windows Inspector", style="Muted.TLabel").pack(anchor="w", pady=(2, 12))
 
         # Metrics Card
         self.metrics_card = tk.Frame(sb, bg="#0f172a", padx=12, pady=10)
@@ -35,8 +35,9 @@ class SidebarComponent:
         # Layer Toggles
         ttk.Label(sb, text="Display Layers", style="H2.TLabel").pack(anchor="w", pady=(12, 4))
         for text, var_name in [
-            ("Doors & Swings", "show_doors"),
-            ("Windows",        "show_windows"),
+            ("Structural Walls", "show_walls"),
+            ("Doors & Swings",   "show_doors"),
+            ("Windows",          "show_windows"),
         ]:
             if var_name in self.vars:
                 ttk.Checkbutton(sb, text=text, variable=self.vars[var_name],
@@ -62,10 +63,10 @@ class SidebarComponent:
                                   style="Dark.Treeview", height=14)
         self.tree.heading("#0",   text="Element", anchor="w")
         self.tree.heading("Pos",  text="Position", anchor="center")
-        self.tree.heading("Width", text="Width",  anchor="center")
+        self.tree.heading("Width", text="Span / Width", anchor="center")
         self.tree.column("#0",   width=130, minwidth=90)
         self.tree.column("Pos",  width=90,  anchor="center")
-        self.tree.column("Width", width=60,  anchor="center")
+        self.tree.column("Width", width=70,  anchor="center")
 
         vsb = ttk.Scrollbar(tree_frame, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=vsb.set)
@@ -73,17 +74,27 @@ class SidebarComponent:
         self.tree.pack(fill=tk.BOTH, expand=True)
         self.tree.bind("<<TreeviewSelect>>", self.handlers["on_tree_select"])
 
-    def update_metrics(self, b_width, b_height, doors, windows):
+    def update_metrics(self, b_width, b_height, walls, doors, windows):
+        total_walls = len(walls)
         total_doors = len(doors)
         total_windows = len(windows)
         self.metrics_lbl.config(
             text=(f"Footprint: {b_width} m x {b_height} m\n"
-                  f"Total Doors: {total_doors}\n"
-                  f"Total Windows: {total_windows}")
+                  f"Structural Walls: {total_walls}\n"
+                  f"Doors: {total_doors} | Windows: {total_windows}")
         )
 
-    def populate_tree(self, doors, windows):
+    def populate_tree(self, walls, doors, windows):
         self.tree.delete(*self.tree.get_children())
+
+        # Walls group
+        walls_node = self.tree.insert("", "end", iid="group_walls", text=f"Walls ({len(walls)})", values=("", ""))
+        for idx, w in enumerate(walls):
+            w_type = "Ext" if w.wall_type == "exterior" else "Int"
+            span = round(((w.x2 - w.x1)**2 + (w.y2 - w.y1)**2)**0.5, 1)
+            self.tree.insert(walls_node, "end", iid=f"wall_{idx}",
+                             text=f"Wall #{idx+1} ({w_type})",
+                             values=(f"({w.x1:.1f},{w.y1:.1f})", f"{span}m"))
 
         # Doors group
         doors_node = self.tree.insert("", "end", iid="group_doors", text=f"Doors ({len(doors)})", values=("", ""))
@@ -91,7 +102,7 @@ class SidebarComponent:
             orient_str = "H" if d.orientation == "h" else "V"
             self.tree.insert(doors_node, "end", iid=f"door_{idx}",
                              text=f"Door #{idx+1} ({orient_str})",
-                             values=(f"({d.x:.1f}, {d.y:.1f})", f"{d.width}m"))
+                             values=(f"({d.x:.1f},{d.y:.1f})", f"{d.width}m"))
 
         # Windows group
         win_node = self.tree.insert("", "end", iid="group_windows", text=f"Windows ({len(windows)})", values=("", ""))
@@ -99,7 +110,7 @@ class SidebarComponent:
             orient_str = "H" if w.orientation == "h" else "V"
             self.tree.insert(win_node, "end", iid=f"win_{idx}",
                              text=f"Window #{idx+1} ({orient_str})",
-                             values=(f"({w.x:.1f}, {w.y:.1f})", f"{w.width}m"))
+                             values=(f"({w.x:.1f},{w.y:.1f})", f"{w.width}m"))
 
     def _build_legend(self, parent):
         leg = tk.Frame(parent, bg="#0f172a")
@@ -108,6 +119,7 @@ class SidebarComponent:
                  font=("Segoe UI", 8, "bold")).grid(row=0, column=0, columnspan=4, sticky="w")
 
         items = [
+            ("#334155", "Walls"),
             ("#ef4444", "Doors & Swings"),
             ("#0284c7", "Windows"),
         ]

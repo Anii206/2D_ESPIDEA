@@ -1,6 +1,16 @@
 """
-Architectural Elements (Doors, Windows, Furniture) Data Models
+Architectural Elements (Walls, Doors, Windows, Furniture) Data Models
 """
+
+class Wall:
+    """Architectural wall segment."""
+    def __init__(self, x1, y1, x2, y2, wall_type="interior"):
+        self.x1        = float(x1)
+        self.y1        = float(y1)
+        self.x2        = float(x2)
+        self.y2        = float(y2)
+        self.wall_type = wall_type  # 'exterior' or 'interior'
+
 
 class Door:
     """A door gap + quarter-circle swing arc."""
