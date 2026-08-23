@@ -1,5 +1,5 @@
 """
-Sidebar Component (Metrics, Legend, Layer Toggles, Treeview)
+Sidebar Component (Metrics, Legend, Layer Toggles, Elements Treeview) - Doors & Windows Only
 """
 
 import tkinter as tk
@@ -17,7 +17,7 @@ class SidebarComponent:
         sb = self.frame
 
         ttk.Label(sb, text="2D ESPIDEA ARCHITECT", style="H1.TLabel").pack(anchor="w")
-        ttk.Label(sb, text="Extended First Floor Building Inspector", style="Muted.TLabel").pack(anchor="w", pady=(2, 12))
+        ttk.Label(sb, text="Doors & Windows Inspector", style="Muted.TLabel").pack(anchor="w", pady=(2, 12))
 
         # Metrics Card
         self.metrics_card = tk.Frame(sb, bg="#0f172a", padx=12, pady=10)
@@ -35,43 +35,37 @@ class SidebarComponent:
         # Layer Toggles
         ttk.Label(sb, text="Display Layers", style="H2.TLabel").pack(anchor="w", pady=(12, 4))
         for text, var_name in [
-            ("Grid Lines",       "show_grid"),
-            ("Nested Sub-Rooms", "show_sub"),
-            ("Furniture",        "show_furn"),
-            ("Room Labels",      "show_labels"),
-            ("Dimensions",       "show_dims"),
-            ("Doors & Swings",   "show_doors"),
-            ("Windows",          "show_windows"),
+            ("Doors & Swings", "show_doors"),
+            ("Windows",        "show_windows"),
         ]:
-            ttk.Checkbutton(sb, text=text, variable=self.vars[var_name],
-                            style="Dark.TCheckbutton",
-                            command=self.handlers["draw"]).pack(anchor="w", pady=1)
+            if var_name in self.vars:
+                ttk.Checkbutton(sb, text=text, variable=self.vars[var_name],
+                                style="Dark.TCheckbutton",
+                                command=self.handlers["draw"]).pack(anchor="w", pady=2)
 
         # Buttons
         btns = ttk.Frame(sb, style="Dark.TFrame")
         btns.pack(fill=tk.X, pady=(12, 8))
-        ttk.Button(btns, text="+ Add Room", style="Blue.TButton",
-                   command=self.handlers["add_room"]).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 3))
         ttk.Button(btns, text="Export SVG", style="Blue.TButton",
-                   command=self.handlers["export_svg"]).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(3, 0))
+                   command=self.handlers["export_svg"]).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 3))
         ttk.Button(btns, text="Reset View", style="Slate.TButton",
-                   command=self.handlers["reset_view"]).pack(fill=tk.X, pady=(3, 0))
+                   command=self.handlers["reset_view"]).pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(3, 0))
 
-        # Room tree
-        ttk.Label(sb, text="Room Tree", style="H2.TLabel").pack(anchor="w", pady=(8, 4))
+        # Elements tree
+        ttk.Label(sb, text="Architectural Elements", style="H2.TLabel").pack(anchor="w", pady=(8, 4))
 
         tree_frame = ttk.Frame(sb, style="Dark.TFrame")
         tree_frame.pack(fill=tk.BOTH, expand=True)
 
-        self.tree = ttk.Treeview(tree_frame, columns=("Cat", "Area"),
+        self.tree = ttk.Treeview(tree_frame, columns=("Pos", "Width"),
                                   show="tree headings",
                                   style="Dark.Treeview", height=14)
-        self.tree.heading("#0",   text="Room Name", anchor="w")
-        self.tree.heading("Cat",  text="Type",      anchor="center")
-        self.tree.heading("Area", text="Area m²",   anchor="center")
-        self.tree.column("#0",   width=140, minwidth=100)
-        self.tree.column("Cat",  width=80,  anchor="center")
-        self.tree.column("Area", width=60,  anchor="center")
+        self.tree.heading("#0",   text="Element", anchor="w")
+        self.tree.heading("Pos",  text="Position", anchor="center")
+        self.tree.heading("Width", text="Width",  anchor="center")
+        self.tree.column("#0",   width=130, minwidth=90)
+        self.tree.column("Pos",  width=90,  anchor="center")
+        self.tree.column("Width", width=60,  anchor="center")
 
         vsb = ttk.Scrollbar(tree_frame, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=vsb.set)
@@ -79,27 +73,33 @@ class SidebarComponent:
         self.tree.pack(fill=tk.BOTH, expand=True)
         self.tree.bind("<<TreeviewSelect>>", self.handlers["on_tree_select"])
 
-    def update_metrics(self, b_width, b_height, rooms):
-        total_rooms = len(rooms)
-        total_sub   = sum(len(r.sub_rooms) for r in rooms)
-        total_area  = round(sum(r.area for r in rooms), 1)
-        sqft        = round(total_area * 10.7639, 0)
+    def update_metrics(self, b_width, b_height, doors, windows):
+        total_doors = len(doors)
+        total_windows = len(windows)
         self.metrics_lbl.config(
-            text=(f"Footprint : {b_width} m x {b_height} m\n"
-                  f"Gross Area: {total_area} m²  ({sqft:,.0f} sq ft)\n"
-                  f"Main Rooms: {total_rooms}     Sub-Rooms: {total_sub}")
+            text=(f"Footprint: {b_width} m x {b_height} m\n"
+                  f"Total Doors: {total_doors}\n"
+                  f"Total Windows: {total_windows}")
         )
 
-    def populate_tree(self, rooms):
+    def populate_tree(self, doors, windows):
         self.tree.delete(*self.tree.get_children())
-        for idx, r in enumerate(rooms):
-            pid = self.tree.insert("", "end", iid=f"r_{idx}",
-                                   text=r.name,
-                                   values=(r.category, f"{r.area}"))
-            for si, sr in enumerate(r.sub_rooms):
-                self.tree.insert(pid, "end", iid=f"sr_{idx}_{si}",
-                                 text=f"  ↳ {sr.name}",
-                                 values=(sr.category, f"{sr.area}"))
+
+        # Doors group
+        doors_node = self.tree.insert("", "end", iid="group_doors", text=f"Doors ({len(doors)})", values=("", ""))
+        for idx, d in enumerate(doors):
+            orient_str = "H" if d.orientation == "h" else "V"
+            self.tree.insert(doors_node, "end", iid=f"door_{idx}",
+                             text=f"Door #{idx+1} ({orient_str})",
+                             values=(f"({d.x:.1f}, {d.y:.1f})", f"{d.width}m"))
+
+        # Windows group
+        win_node = self.tree.insert("", "end", iid="group_windows", text=f"Windows ({len(windows)})", values=("", ""))
+        for idx, w in enumerate(windows):
+            orient_str = "H" if w.orientation == "h" else "V"
+            self.tree.insert(win_node, "end", iid=f"win_{idx}",
+                             text=f"Window #{idx+1} ({orient_str})",
+                             values=(f"({w.x:.1f}, {w.y:.1f})", f"{w.width}m"))
 
     def _build_legend(self, parent):
         leg = tk.Frame(parent, bg="#0f172a")
@@ -108,15 +108,13 @@ class SidebarComponent:
                  font=("Segoe UI", 8, "bold")).grid(row=0, column=0, columnspan=4, sticky="w")
 
         items = [
-            ("#3f51b5", "Furniture"),
-            ("#ef4444", "Doors"),
+            ("#ef4444", "Doors & Swings"),
             ("#0284c7", "Windows"),
-            ("#b0bec5", "Stairs"),
         ]
         for i, (color, label) in enumerate(items):
             col = i % 2
             row = 1 + i // 2
             box = tk.Frame(leg, bg=color, width=12, height=12)
-            box.grid(row=row, column=col*2, padx=(0, 3), pady=2, sticky="w")
+            box.grid(row=row, column=col*2, padx=(0, 4), pady=3, sticky="w")
             tk.Label(leg, text=label, bg="#0f172a", fg="#94a3b8",
-                     font=("Segoe UI", 8)).grid(row=row, column=col*2+1, sticky="w")
+                     font=("Segoe UI", 8)).grid(row=row, column=col*2+1, sticky="w", padx=(0, 8))

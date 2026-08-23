@@ -1,5 +1,5 @@
 """
-PyQt6 Sidebar Component (Metrics, Legend, Layer Toggles, TreeWidget)
+PyQt6 Sidebar Component (Metrics, Legend, Layer Toggles, TreeWidget) - Doors & Windows Only
 """
 
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -13,7 +13,8 @@ class PyQtSidebar(QFrame):
     addRoomRequested = pyqtSignal()
     exportSvgRequested = pyqtSignal()
     resetViewRequested = pyqtSignal()
-    roomSelected = pyqtSignal(int)
+    elementSelected = pyqtSignal(object)
+    roomSelected = pyqtSignal(object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -86,7 +87,7 @@ class PyQtSidebar(QFrame):
         title.setStyleSheet("font-size: 16px; font-weight: bold; color: #38bdf8;")
         layout.addWidget(title)
 
-        subtitle = QLabel("PyQt6 Extended First Floor Building Inspector")
+        subtitle = QLabel("Doors & Windows Inspector")
         subtitle.setStyleSheet("font-size: 11px; color: #94a3b8;")
         layout.addWidget(subtitle)
 
@@ -110,13 +111,8 @@ class PyQtSidebar(QFrame):
 
         self.cb_map = {}
         layers = [
-            ("Grid Lines",       "grid"),
-            ("Nested Sub-Rooms", "sub"),
-            ("Furniture",        "furn"),
-            ("Room Labels",      "labels"),
-            ("Dimensions",       "dims"),
-            ("Doors & Swings",   "doors"),
-            ("Windows",          "windows"),
+            ("Doors & Swings", "doors"),
+            ("Windows",        "windows"),
         ]
         for label_text, key in layers:
             cb = QCheckBox(label_text)
@@ -127,58 +123,67 @@ class PyQtSidebar(QFrame):
 
         # Buttons
         btn_layout = QHBoxLayout()
-        add_btn = QPushButton("+ Add Room")
-        add_btn.clicked.connect(self.addRoomRequested.emit)
-        btn_layout.addWidget(add_btn)
-
         svg_btn = QPushButton("Export SVG")
         svg_btn.clicked.connect(self.exportSvgRequested.emit)
         btn_layout.addWidget(svg_btn)
 
-        layout.addLayout(btn_layout)
-
         reset_btn = QPushButton("Reset View")
         reset_btn.setObjectName("secondary")
         reset_btn.clicked.connect(self.resetViewRequested.emit)
-        layout.addWidget(reset_btn)
+        btn_layout.addWidget(reset_btn)
+
+        layout.addLayout(btn_layout)
 
         # Tree Widget
-        tree_title = QLabel("Room Tree")
+        tree_title = QLabel("Architectural Elements")
         tree_title.setStyleSheet("font-size: 13px; font-weight: bold; color: #cbd5e1;")
         layout.addWidget(tree_title)
 
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(["Room Name", "Type", "Area m²"])
+        self.tree.setHeaderLabels(["Element", "Position", "Width"])
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self.tree.header().setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         self.tree.itemSelectionChanged.connect(self._on_tree_sel)
         layout.addWidget(self.tree)
 
-    def update_metrics(self, b_width, b_height, rooms):
-        total_rooms = len(rooms)
-        total_sub   = sum(len(r.sub_rooms) for r in rooms)
-        total_area  = round(sum(r.area for r in rooms), 1)
-        sqft        = round(total_area * 10.7639, 0)
+    def update_metrics(self, b_width, b_height, doors, windows=None):
+        if windows is None and isinstance(doors, list):
+            # rooms passed
+            windows = []
+        total_doors = len(doors) if doors else 0
+        total_windows = len(windows) if windows else 0
         self.metrics_lbl.setText(
-            f"Footprint : {b_width} m x {b_height} m\n"
-            f"Gross Area: {total_area} m² ({sqft:,.0f} sq ft)\n"
-            f"Main Rooms: {total_rooms} | Sub-Rooms: {total_sub}"
+            f"Footprint: {b_width} m x {b_height} m\n"
+            f"Total Doors: {total_doors}\n"
+            f"Total Windows: {total_windows}"
         )
 
-    def populate_tree(self, rooms):
+    def populate_tree(self, doors, windows=None):
+        if windows is None:
+            windows = []
         self.tree.clear()
-        for idx, r in enumerate(rooms):
-            item = QTreeWidgetItem(self.tree, [r.name, r.category, str(r.area)])
-            item.setData(0, Qt.ItemDataRole.UserRole, idx)
-            for sr in r.sub_rooms:
-                sub_item = QTreeWidgetItem(item, [f"↳ {sr.name}", sr.category, str(sr.area)])
-                sub_item.setData(0, Qt.ItemDataRole.UserRole, idx)
+
+        # Doors group
+        doors_item = QTreeWidgetItem(self.tree, [f"Doors ({len(doors)})", "", ""])
+        for idx, d in enumerate(doors):
+            orient_str = "H" if d.orientation == "h" else "V"
+            child = QTreeWidgetItem(doors_item, [f"Door #{idx+1} ({orient_str})", f"({d.x:.1f}, {d.y:.1f})", f"{d.width}m"])
+            child.setData(0, Qt.ItemDataRole.UserRole, d)
+
+        # Windows group
+        win_item = QTreeWidgetItem(self.tree, [f"Windows ({len(windows)})", "", ""])
+        for idx, w in enumerate(windows):
+            orient_str = "H" if w.orientation == "h" else "V"
+            child = QTreeWidgetItem(win_item, [f"Window #{idx+1} ({orient_str})", f"({w.x:.1f}, {w.y:.1f})", f"{w.width}m"])
+            child.setData(0, Qt.ItemDataRole.UserRole, w)
+
         self.tree.expandAll()
 
     def _on_tree_sel(self):
         items = self.tree.selectedItems()
         if items:
-            idx = items[0].data(0, Qt.ItemDataRole.UserRole)
-            if idx is not None:
-                self.roomSelected.emit(idx)
+            elem = items[0].data(0, Qt.ItemDataRole.UserRole)
+            if elem is not None:
+                self.elementSelected.emit(elem)
+                self.roomSelected.emit(elem)

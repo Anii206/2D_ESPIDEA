@@ -1,5 +1,5 @@
 """
-PyQt6 Main Window Controller
+PyQt6 Main Window Controller - Doors & Windows Only
 """
 
 from PyQt6.QtCore import Qt
@@ -12,12 +12,12 @@ from ..data.first_floor import build_floor_data
 from ..renderers.svg_exporter import export_svg
 from .pyqt_canvas import ArchitecturalCanvas
 from .pyqt_sidebar import PyQtSidebar
-from .pyqt_dialogs import PyQtAddRoomDialog
+from ..models.elements import Door, WindowSegment
 
 class PyQtFloorPlanApp(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("ESPIDEA — 2D Architectural Floor Plan Studio (PyQt6)")
+        self.setWindowTitle("ESPIDEA — 2D Architectural Doors & Windows Studio (PyQt6)")
         self.resize(1440, 860)
         self.setMinimumSize(1100, 720)
 
@@ -29,8 +29,8 @@ class PyQtFloorPlanApp(QMainWindow):
 
         # Pass data to canvas & sidebar
         self.canvas.set_data(self.rooms, self.doors, self.windows, self.furniture)
-        self.sidebar.update_metrics(self.canvas.b_width, self.canvas.b_height, self.rooms)
-        self.sidebar.populate_tree(self.rooms)
+        self.sidebar.update_metrics(self.canvas.b_width, self.canvas.b_height, self.doors, self.windows)
+        self.sidebar.populate_tree(self.doors, self.windows)
 
     def _build_ui(self):
         central_widget = QWidget()
@@ -87,45 +87,34 @@ class PyQtFloorPlanApp(QMainWindow):
         self.status_bar = QStatusBar()
         self.status_bar.setStyleSheet("background-color: #0f172a; color: #94a3b8; font-size: 12px;")
         self.setStatusBar(self.status_bar)
-        self.status_bar.showMessage("Click any room on the canvas to inspect dimensions & square footage.")
+        self.status_bar.showMessage("Click any door or window on the canvas to inspect properties.")
 
     def _connect_signals(self):
         self.sidebar.layerToggled.connect(self.canvas.set_toggle)
-        self.sidebar.addRoomRequested.connect(self._add_room_dialog)
         self.sidebar.exportSvgRequested.connect(self._export_svg)
         self.sidebar.resetViewRequested.connect(self.canvas.reset_view)
-        self.sidebar.roomSelected.connect(self._on_sidebar_room_selected)
+        self.sidebar.elementSelected.connect(self._on_element_selected)
 
-        self.canvas.roomSelected.connect(self._on_canvas_room_selected)
+        self.canvas.elementSelected.connect(self._on_element_selected)
 
-    def _on_canvas_room_selected(self, room):
-        if room:
-            sqft = round(room.area * 10.7639, 1)
-            msg = f"Selected: {room.name}  |  Dimensions: {room.width}m x {room.height}m  |  Area: {room.area} m² ({sqft} sq ft)  |  Category: {room.category}"
+    def _on_element_selected(self, elem):
+        self.canvas.sel_elem = elem
+        self.canvas.update()
+        if isinstance(elem, Door):
+            orient_str = "Horizontal" if elem.orientation == "h" else "Vertical"
+            msg = f"Selected: Door @ ({elem.x:.1f}m, {elem.y:.1f}m)  |  Width: {elem.width}m  |  Orientation: {orient_str}"
+            self.status_bar.showMessage(msg)
+        elif isinstance(elem, WindowSegment):
+            orient_str = "Horizontal" if elem.orientation == "h" else "Vertical"
+            msg = f"Selected: Window @ ({elem.x:.1f}m, {elem.y:.1f}m)  |  Width: {elem.width}m  |  Orientation: {orient_str}"
             self.status_bar.showMessage(msg)
         else:
-            self.status_bar.showMessage("Click any room on the canvas to inspect dimensions & square footage.")
-
-    def _on_sidebar_room_selected(self, idx):
-        if 0 <= idx < len(self.rooms):
-            room = self.rooms[idx]
-            self.canvas.sel_room = room
-            self.canvas.update()
-            self._on_canvas_room_selected(room)
-
-    def _add_room_dialog(self):
-        dialog = PyQtAddRoomDialog(self)
-        if dialog.exec() == PyQtAddRoomDialog.DialogCode.Accepted and dialog.created_room:
-            self.rooms.append(dialog.created_room)
-            self.canvas.set_data(self.rooms, self.doors, self.windows, self.furniture)
-            self.sidebar.update_metrics(self.canvas.b_width, self.canvas.b_height, self.rooms)
-            self.sidebar.populate_tree(self.rooms)
-            QMessageBox.information(self, "Room Added", f"Added '{dialog.created_room.name}' to the floor plan.")
+            self.status_bar.showMessage("Click any door or window on the canvas to inspect properties.")
 
     def _export_svg(self):
         filepath, _ = QFileDialog.getSaveFileName(
             self, "Export Architectural SVG Plan", "first_floor_architectural_plan.svg", "SVG Files (*.svg)"
         )
         if filepath:
-            export_svg(filepath, self.rooms, self.canvas.b_width, self.canvas.b_height)
+            export_svg(filepath, doors=self.doors, windows=self.windows, b_width=self.canvas.b_width, b_height=self.canvas.b_height)
             QMessageBox.information(self, "SVG Exported", f"Successfully exported architectural SVG to:\n{filepath}")

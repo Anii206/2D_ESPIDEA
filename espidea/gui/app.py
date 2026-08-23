@@ -1,5 +1,5 @@
 """
-FloorPlanApp Main Application Controller
+FloorPlanApp Main Application Controller - Doors & Windows Only
 """
 
 import tkinter as tk
@@ -10,7 +10,7 @@ from ..renderers.canvas_renderer import CanvasRenderer
 from ..renderers.svg_exporter import export_svg
 from .sidebar import SidebarComponent
 from .toolbar import ToolbarComponent
-from .dialogs import AddRoomDialog
+from ..models.elements import Door, WindowSegment
 
 class FloorPlanApp:
     B_WIDTH  = 30.0
@@ -18,7 +18,7 @@ class FloorPlanApp:
 
     def __init__(self, root):
         self.root = root
-        self.root.title("2D ESPIDEA — Extended First Floor Building Architect")
+        self.root.title("2D ESPIDEA — Architectural Doors & Windows Studio")
         self.root.geometry("1440x860")
         self.root.minsize(1100, 720)
         self.root.configure(bg="#0f172a")
@@ -28,15 +28,10 @@ class FloorPlanApp:
         self.pan_x    = 360.0
         self.pan_y    = 30.0
         self._drag    = None
-        self.sel_room = None
+        self.sel_elem = None
 
         # Display Toggles
         self.vars = {
-            "show_grid":    tk.BooleanVar(value=True),
-            "show_sub":     tk.BooleanVar(value=True),
-            "show_furn":    tk.BooleanVar(value=True),
-            "show_labels":  tk.BooleanVar(value=True),
-            "show_dims":    tk.BooleanVar(value=True),
             "show_doors":   tk.BooleanVar(value=True),
             "show_windows": tk.BooleanVar(value=True),
         }
@@ -50,27 +45,27 @@ class FloorPlanApp:
         # Canvas Renderer Instance
         self.renderer = CanvasRenderer(self.canvas, self.B_WIDTH, self.B_HEIGHT)
 
-        self.sidebar_comp.update_metrics(self.B_WIDTH, self.B_HEIGHT, self.rooms)
-        self.sidebar_comp.populate_tree(self.rooms)
+        self.sidebar_comp.update_metrics(self.B_WIDTH, self.B_HEIGHT, self.doors, self.windows)
+        self.sidebar_comp.populate_tree(self.doors, self.windows)
         self.draw()
 
     def _setup_styles(self):
         s = ttk.Style()
         s.theme_use("clam")
-        s.configure("Dark.TFrame",       background="#1e293b")
-        s.configure("Dark.TLabel",       background="#1e293b", foreground="#f8fafc", font=("Segoe UI", 9))
-        s.configure("H1.TLabel",         background="#1e293b", foreground="#38bdf8", font=("Segoe UI", 13, "bold"))
-        s.configure("H2.TLabel",         background="#1e293b", foreground="#cbd5e1", font=("Segoe UI", 10, "bold"))
-        s.configure("Muted.TLabel",      background="#1e293b", foreground="#94a3b8", font=("Segoe UI", 8))
-        s.configure("Dark.TCheckbutton", background="#1e293b", foreground="#e2e8f0", font=("Segoe UI", 9))
-        s.map("Dark.TCheckbutton",       background=[("active", "#334155")])
-        s.configure("Blue.TButton",      background="#0284c7", foreground="#ffffff", font=("Segoe UI", 9, "bold"))
-        s.map("Blue.TButton",            background=[("active", "#0369a1")])
-        s.configure("Slate.TButton",     background="#475569", foreground="#ffffff", font=("Segoe UI", 9, "bold"))
-        s.map("Slate.TButton",           background=[("active", "#334155")])
-        s.configure("Dark.Treeview",     background="#0f172a", foreground="#e2e8f0", fieldbackground="#0f172a", rowheight=22, font=("Segoe UI", 9))
+        s.configure("Dark.TFrame",           background="#1e293b")
+        s.configure("Dark.TLabel",           background="#1e293b", foreground="#f8fafc", font=("Segoe UI", 9))
+        s.configure("H1.TLabel",             background="#1e293b", foreground="#38bdf8", font=("Segoe UI", 13, "bold"))
+        s.configure("H2.TLabel",             background="#1e293b", foreground="#cbd5e1", font=("Segoe UI", 10, "bold"))
+        s.configure("Muted.TLabel",          background="#1e293b", foreground="#94a3b8", font=("Segoe UI", 8))
+        s.configure("Dark.TCheckbutton",     background="#1e293b", foreground="#e2e8f0", font=("Segoe UI", 9))
+        s.map("Dark.TCheckbutton",           background=[("active", "#334155")])
+        s.configure("Blue.TButton",          background="#0284c7", foreground="#ffffff", font=("Segoe UI", 9, "bold"))
+        s.map("Blue.TButton",                background=[("active", "#0369a1")])
+        s.configure("Slate.TButton",         background="#475569", foreground="#ffffff", font=("Segoe UI", 9, "bold"))
+        s.map("Slate.TButton",               background=[("active", "#334155")])
+        s.configure("Dark.Treeview",         background="#0f172a", foreground="#e2e8f0", fieldbackground="#0f172a", rowheight=22, font=("Segoe UI", 9))
         s.configure("Dark.Treeview.Heading", background="#1e3a8a", foreground="#f8fafc", font=("Segoe UI", 9, "bold"))
-        s.map("Dark.Treeview",           background=[("selected", "#0369a1")])
+        s.map("Dark.Treeview",               background=[("selected", "#0369a1")])
 
     def _build_ui(self):
         paned = tk.PanedWindow(self.root, orient=tk.HORIZONTAL, bg="#0f172a", sashwidth=4, sashrelief=tk.FLAT)
@@ -104,7 +99,6 @@ class FloorPlanApp:
         # Build Sidebar
         handlers_sb = {
             "draw":           self.draw,
-            "add_room":       self._add_room_dialog,
             "export_svg":     self._export_svg,
             "reset_view":     self._reset_view,
             "on_tree_select": self._on_tree_sel,
@@ -116,16 +110,9 @@ class FloorPlanApp:
             "scale":        self.scale,
             "pan_x":        self.pan_x,
             "pan_y":        self.pan_y,
-            "sel_room":     self.sel_room,
-            "rooms":        self.rooms,
+            "sel_elem":     self.sel_elem,
             "doors":        self.doors,
             "windows":      self.windows,
-            "furniture":    self.furniture,
-            "show_grid":    self.vars["show_grid"].get(),
-            "show_sub":     self.vars["show_sub"].get(),
-            "show_furn":    self.vars["show_furn"].get(),
-            "show_labels":  self.vars["show_labels"].get(),
-            "show_dims":    self.vars["show_dims"].get(),
             "show_doors":   self.vars["show_doors"].get(),
             "show_windows": self.vars["show_windows"].get(),
         }
@@ -140,20 +127,44 @@ class FloorPlanApp:
         self._drag = (e.x, e.y)
         wx, wy = self.s2w(e.x, e.y)
         hit = None
-        for r in reversed(self.rooms):
-            if r.x <= wx <= r.x + r.width and r.y <= wy <= r.y + r.height:
-                hit = r
-                break
-        if hit is not self.sel_room:
-            self.sel_room = hit
+        tol = 0.6  # hit detection tolerance in meters
+
+        for d in self.doors:
+            if d.orientation == "h":
+                if (d.x - tol <= wx <= d.x + d.width + tol) and (d.y - tol <= wy <= d.y + tol):
+                    hit = d
+                    break
+            else:
+                if (d.x - tol <= wx <= d.x + tol) and (d.y - d.width - tol <= wy <= d.y + tol):
+                    hit = d
+                    break
+
+        if not hit:
+            for w in self.windows:
+                if w.orientation == "h":
+                    if (w.x - tol <= wx <= w.x + w.width + tol) and (w.y - tol <= wy <= w.y + tol):
+                        hit = w
+                        break
+                else:
+                    if (w.x - tol <= wx <= w.x + tol) and (w.y - w.width - tol <= wy <= w.y + tol):
+                        hit = w
+                        break
+
+        if hit is not self.sel_elem:
+            self.sel_elem = hit
             self.draw()
-            if hit:
+            if isinstance(hit, Door):
+                orient_str = "Horizontal" if hit.orientation == "h" else "Vertical"
                 self.toolbar_comp.set_status(
-                    f"Selected: {hit.name}  |  {hit.width}m x {hit.height}m  |  Area: {hit.area} m²"
-                    f"  ({round(hit.area * 10.7639, 1)} sq ft)  |  Category: {hit.category}"
+                    f"Selected: Door @ ({hit.x:.1f}m, {hit.y:.1f}m)  |  Width: {hit.width}m  |  Orientation: {orient_str}"
+                )
+            elif isinstance(hit, WindowSegment):
+                orient_str = "Horizontal" if hit.orientation == "h" else "Vertical"
+                self.toolbar_comp.set_status(
+                    f"Selected: Window @ ({hit.x:.1f}m, {hit.y:.1f}m)  |  Width: {hit.width}m  |  Orientation: {orient_str}"
                 )
             else:
-                self.toolbar_comp.set_status("Click a room to inspect it.")
+                self.toolbar_comp.set_status("Click a door or window to inspect its properties.")
 
     def _on_drag(self, e):
         if self._drag:
@@ -198,7 +209,7 @@ class FloorPlanApp:
         self.scale    = 38.0
         self.pan_x    = 360.0
         self.pan_y    = 30.0
-        self.sel_room = None
+        self.sel_elem = None
         self.draw()
 
     def _on_tree_sel(self, _event):
@@ -207,24 +218,22 @@ class FloorPlanApp:
         if not sel:
             return
         iid = sel[0]
-        if iid.startswith("r_"):
+        if iid.startswith("door_"):
             idx = int(iid.split("_")[1])
-            self.sel_room = self.rooms[idx]
-            r = self.sel_room
-            self.toolbar_comp.set_status(
-                f"{r.name}  |  {r.width}m x {r.height}m  |  {r.area} m²"
-                f"  ({round(r.area * 10.7639, 1)} sq ft)"
-            )
-            self.draw()
-
-    def _add_room_dialog(self):
-        def on_add(new_room):
-            self.rooms.append(new_room)
-            self.sidebar_comp.update_metrics(self.B_WIDTH, self.B_HEIGHT, self.rooms)
-            self.sidebar_comp.populate_tree(self.rooms)
-            self.draw()
-
-        AddRoomDialog(self.root, on_add)
+            if 0 <= idx < len(self.doors):
+                self.sel_elem = self.doors[idx]
+                d = self.sel_elem
+                orient_str = "Horizontal" if d.orientation == "h" else "Vertical"
+                self.toolbar_comp.set_status(f"Door #{idx+1} @ ({d.x:.1f}m, {d.y:.1f}m)  |  Width: {d.width}m  |  Orientation: {orient_str}")
+                self.draw()
+        elif iid.startswith("win_"):
+            idx = int(iid.split("_")[1])
+            if 0 <= idx < len(self.windows):
+                self.sel_elem = self.windows[idx]
+                w = self.sel_elem
+                orient_str = "Horizontal" if w.orientation == "h" else "Vertical"
+                self.toolbar_comp.set_status(f"Window #{idx+1} @ ({w.x:.1f}m, {w.y:.1f}m)  |  Width: {w.width}m  |  Orientation: {orient_str}")
+                self.draw()
 
     def _export_svg(self):
         path = filedialog.asksaveasfilename(
@@ -234,5 +243,5 @@ class FloorPlanApp:
         )
         if not path:
             return
-        export_svg(path, self.rooms, self.B_WIDTH, self.B_HEIGHT)
+        export_svg(path, doors=self.doors, windows=self.windows, b_width=self.B_WIDTH, b_height=self.B_HEIGHT)
         messagebox.showinfo("Exported", f"SVG saved to:\n{path}")

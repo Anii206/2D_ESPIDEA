@@ -1,12 +1,32 @@
 """
-SVG Vector Exporter Module
+SVG Vector Exporter Module - Doors & Windows Only
 """
 
-def export_svg(filepath, rooms, b_width=30.0, b_height=20.0):
+from ..models.elements import Door, WindowSegment
+
+def export_svg(filepath, rooms=None, b_width=30.0, b_height=20.0, doors=None, windows=None):
+    """
+    Export floor plan as SVG vector graphic containing only doors and windows.
+    Supports flexible arguments for backward compatibility.
+    """
+    # If doors or windows were passed as positional args in custom orders
+    if doors is None and isinstance(rooms, list):
+        # Check if rooms actually contains Door or WindowSegment instances
+        actual_doors = [x for x in rooms if isinstance(x, Door)]
+        actual_windows = [x for x in rooms if isinstance(x, WindowSegment)]
+        if actual_doors or actual_windows:
+            doors = actual_doors
+            windows = actual_windows
+    
+    if doors is None:
+        doors = []
+    if windows is None:
+        windows = []
+
     scale = 45
     margin = 60
     sw = int(b_width * scale + 2 * margin)
-    sh = int(b_height * scale + 2 * margin + 30)
+    sh = int(b_height * scale + 2 * margin)
 
     def tp(x, y):
         return margin + x * scale, margin + (b_height - y) * scale
@@ -14,29 +34,56 @@ def export_svg(filepath, rooms, b_width=30.0, b_height=20.0):
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}"'
         f' width="{sw}" height="{sh}" style="background:#f8fafc;font-family:Segoe UI,sans-serif;">',
-        '<style>.rl{font-size:14px;font-weight:bold;fill:#0f172a;text-anchor:middle}'
-        '.sl{font-size:11px;fill:#0369a1;text-anchor:middle}'
-        '.dl{font-size:11px;fill:#475569;text-anchor:middle}</style>',
-        f'<text x="{sw//2}" y="28" style="font-size:20px;font-weight:800;fill:#0d47a1;text-anchor:middle">'
-        f'FIRST FLOOR PLAN — 2D ESPIDEA</text>',
     ]
 
-    for r in rooms:
-        rx, ry = tp(r.x, r.y + r.height)
-        rw, rh = r.width * scale, r.height * scale
-        lines.append(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" '
-                     f'fill="{r.color}" stroke="#1e3a8a" stroke-width="3" rx="2"/>')
-        for sr in r.sub_rooms:
-            sx, sy = tp(sr.x, sr.y + sr.height)
-            sw2, sh2 = sr.width * scale, sr.height * scale
-            lines.append(f'<rect x="{sx}" y="{sy}" width="{sw2}" height="{sh2}" '
-                         f'fill="{sr.color}" stroke="#2563eb" stroke-width="1.5" '
-                         f'stroke-dasharray="4 4"/>')
-            lines.append(f'<text x="{sx+sw2/2:.1f}" y="{sy+sh2/2:.1f}" class="sl">'
-                         f'{sr.name}</text>')
-        lines.append(f'<text x="{rx+rw/2:.1f}" y="{ry+rh/2-6:.1f}" class="rl">{r.name}</text>')
-        lines.append(f'<text x="{rx+rw/2:.1f}" y="{ry+rh/2+12:.1f}" class="dl">'
-                     f'{r.width}m x {r.height}m  |  {r.area} m²</text>')
+    # Render Windows
+    for w in windows:
+        if w.orientation == "h":
+            wx, wy = tp(w.x, w.y)
+            ww = w.width * scale
+            lines.append(f'<rect x="{wx:.1f}" y="{wy - 4:.1f}" width="{ww:.1f}" height="8" '
+                         f'fill="#bae6fd" stroke="#0284c7" stroke-width="2" rx="1"/>')
+            lines.append(f'<line x1="{wx:.1f}" y1="{wy:.1f}" x2="{wx + ww:.1f}" y2="{wy:.1f}" '
+                         f'stroke="#0284c7" stroke-width="1"/>')
+        else:
+            wx, wy = tp(w.x, w.y)
+            wh = w.width * scale
+            lines.append(f'<rect x="{wx - 4:.1f}" y="{wy:.1f}" width="8" height="{wh:.1f}" '
+                         f'fill="#bae6fd" stroke="#0284c7" stroke-width="2" rx="1"/>')
+            lines.append(f'<line x1="{wx:.1f}" y1="{wy:.1f}" x2="{wx:.1f}" y2="{wy + wh:.1f}" '
+                         f'stroke="#0284c7" stroke-width="1"/>')
+
+    # Render Doors
+    for d in doors:
+        dw = d.width * scale
+        if d.orientation == "h":
+            hx, hy = tp(d.x, d.y)
+            ex = hx + dw
+            lines.append(f'<line x1="{hx:.1f}" y1="{hy:.1f}" x2="{ex:.1f}" y2="{hy:.1f}" '
+                         f'stroke="#ef4444" stroke-width="2.5"/>')
+            sd = d.swing_dir
+            if sd > 0:
+                # Swing down
+                lines.append(f'<path d="M {ex:.1f} {hy:.1f} A {dw:.1f} {dw:.1f} 0 0 1 {hx:.1f} {hy + dw:.1f}" '
+                             f'stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>')
+            else:
+                # Swing up
+                lines.append(f'<path d="M {ex:.1f} {hy:.1f} A {dw:.1f} {dw:.1f} 0 0 0 {hx:.1f} {hy - dw:.1f}" '
+                             f'stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>')
+        else:
+            hx, hy = tp(d.x, d.y)
+            ey = hy + dw
+            lines.append(f'<line x1="{hx:.1f}" y1="{hy:.1f}" x2="{hx:.1f}" y2="{ey:.1f}" '
+                         f'stroke="#ef4444" stroke-width="2.5"/>')
+            sd = d.swing_dir
+            if sd > 0:
+                # Swing right
+                lines.append(f'<path d="M {hx:.1f} {ey:.1f} A {dw:.1f} {dw:.1f} 0 0 0 {hx + dw:.1f} {hy:.1f}" '
+                             f'stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>')
+            else:
+                # Swing left
+                lines.append(f'<path d="M {hx:.1f} {ey:.1f} A {dw:.1f} {dw:.1f} 0 0 1 {hx - dw:.1f} {hy:.1f}" '
+                             f'stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>')
 
     lines.append('</svg>')
 
