@@ -21,11 +21,28 @@ Coordinate System:
 
 import sys
 import math
+import ctypes
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
+
+# Enable High DPI Awareness on Windows 11 / 10 to fix text & line blurriness
+if sys.platform == "win32":
+    try:
+        # Per Monitor DPI Aware v2 (Windows 11 / Windows 10 Creators Update+)
+        ctypes.windll.user32.SetProcessDpiAwarenessContext(-4)
+    except Exception:
+        try:
+            # Per Monitor DPI Aware (Windows 8.1 / 10)
+            ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        except Exception:
+            try:
+                # System DPI Aware (Windows 7 / 8)
+                ctypes.windll.user32.SetProcessDPIAware()
+            except Exception:
+                pass
 
 # ─────────────────────────────────────────────────────
 #  DATA MODEL
@@ -968,6 +985,18 @@ class FloorPlanApp:
 
 def main():
     root = tk.Tk()
+
+    # Query & Set DPI scaling factor for crisp high-DPI font & vector rendering on Windows 11
+    if sys.platform == "win32":
+        try:
+            hdc = ctypes.windll.user32.GetDC(0)
+            dpi = ctypes.windll.gdi32.GetDeviceCaps(hdc, 88)  # LOGPIXELSX
+            ctypes.windll.user32.ReleaseDC(0, hdc)
+            if dpi > 0:
+                root.tk.call('tk', 'scaling', dpi / 72.0)
+        except Exception:
+            pass
+
     try:
         root.state("zoomed")          # start maximised on Windows
     except Exception:
