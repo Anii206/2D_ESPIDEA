@@ -7,17 +7,16 @@ from tkinter import ttk, messagebox
 from ..models.room import Room
 
 CAT_COLORS = {
-    "Master Bedroom": ("#fff8e1", "#f9a825"),
-    "Bedroom":        ("#fff3e0", "#fb8c00"),
-    "Living/Kitchen": ("#fafafa", "#1565c0"),
-    "Foyer":          ("#fff9c4", "#f57f17"),
-    "Hallway":        ("#ede7f6", "#6a1b9a"),
-    "Gym":            ("#e8f5e9", "#2e7d32"),
-    "Garage":         ("#eceff1", "#546e7a"),
-    "Utility":        ("#f3e5f5", "#8e24aa"),
-    "Entertainment":  ("#e8eaf6", "#3949ab"),
-    "Playroom":       ("#fce4ec", "#c62828"),
-    "Outdoor":        ("#e8f5e9", "#388e3c"),
+    "Lecture Hall":   ("#f5f3ff", "#7c3aed"),
+    "Laboratory":     ("#f0f9ff", "#0284c7"),
+    "Faculty":        ("#fffbeb", "#d97706"),
+    "Administration": ("#f1f5f9", "#475569"),
+    "Library":        ("#ecfdf5", "#059669"),
+    "Classroom":      ("#eff6ff", "#2563eb"),
+    "Concourse":      ("#f8fafc", "#3b82f6"),
+    "Foyer":          ("#fffbeb", "#f59e0b"),
+    "Amenities":      ("#fce7f3", "#db2777"),
+    "Outdoor":        ("#f0fdf4", "#16a34a"),
     "Room":           ("#f8fafc", "#1e3a8a"),
 }
 

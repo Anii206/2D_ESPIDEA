@@ -21,6 +21,16 @@ class Door:
         self.orientation = orientation   # 'h' = horizontal wall, 'v' = vertical wall
         self.swing_dir   = swing_dir     # +1 or -1 controls arc side
 
+    def to_dict(self):
+        return {
+            "x": self.x, "y": self.y, "width": self.width,
+            "orientation": self.orientation, "swing_dir": self.swing_dir
+        }
+
+    @classmethod
+    def from_dict(cls, d):
+        return cls(d["x"], d["y"], d["width"], d.get("orientation", "h"), d.get("swing_dir", 1))
+
 
 class WindowSegment:
     """Architectural window segment on walls."""
@@ -29,6 +39,16 @@ class WindowSegment:
         self.y           = float(y)
         self.width       = float(width)
         self.orientation = orientation
+
+    def to_dict(self):
+        return {
+            "x": self.x, "y": self.y, "width": self.width,
+            "orientation": self.orientation
+        }
+
+    @classmethod
+    def from_dict(cls, d):
+        return cls(d["x"], d["y"], d["width"], d.get("orientation", "h"))
 
 
 class Furniture:
@@ -41,3 +61,13 @@ class Furniture:
         self.h     = float(h)
         self.color = color
         self.shape = shape   # 'rect' or 'circle'
+
+    def to_dict(self):
+        return {
+            "name": self.name, "x": self.x, "y": self.y,
+            "w": self.w, "h": self.h, "color": self.color, "shape": self.shape
+        }
+
+    @classmethod
+    def from_dict(cls, d):
+        return cls(d["name"], d["x"], d["y"], d["w"], d["h"], d.get("color", "#8d6e63"), d.get("shape", "rect"))

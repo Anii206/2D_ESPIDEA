@@ -28,6 +28,18 @@ class SubRoom:
             "category": self.category
         }
 
+    @classmethod
+    def from_dict(cls, d):
+        return cls(
+            name=d.get("name", "Sub-Room"),
+            x=d.get("x", 0.0),
+            y=d.get("y", 0.0),
+            width=d.get("width", 2.0),
+            height=d.get("height", 2.0),
+            color=d.get("color", "#e0f7fa"),
+            category=d.get("category", "Sub-Room")
+        )
+
 
 class Room:
     def __init__(self, name, x, y, width, height,
@@ -60,3 +72,17 @@ class Room:
             "category": self.category,
             "sub_rooms": [sr.to_dict() for sr in self.sub_rooms]
         }
+
+    @classmethod
+    def from_dict(cls, d):
+        sub_rooms = [SubRoom.from_dict(sr) for sr in d.get("sub_rooms", [])]
+        return cls(
+            name=d.get("name", "Room"),
+            x=d.get("x", 0.0),
+            y=d.get("y", 0.0),
+            width=d.get("width", 5.0),
+            height=d.get("height", 5.0),
+            color=d.get("color", "#f8fafc"),
+            sub_rooms=sub_rooms,
+            category=d.get("category", "Room")
+        )

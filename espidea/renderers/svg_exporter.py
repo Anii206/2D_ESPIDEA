@@ -1,108 +1,71 @@
 """
-SVG Vector Exporter Module - Walls, Doors & Windows
+SVG Vector Exporter Engine
+Renders crisp vector SVG architectural plans with outer building boundary,
+rooms, sub-rooms, and dimensional labels.
 """
 
-from ..models.elements import Wall, Door, WindowSegment
-
-def export_svg(filepath, walls=None, doors=None, windows=None, b_width=30.0, b_height=20.0, **kwargs):
-    """
-    Export floor plan as SVG vector graphic containing walls, doors, and windows.
-    Supports flexible arguments for backward compatibility.
-    """
-    # Auto-detect if passed differently
-    if walls is None:
-        walls = []
-    if doors is None:
-        doors = []
-    if windows is None:
-        windows = []
-
-    # If first argument passed was a list of elements
-    if isinstance(walls, list):
-        if any(isinstance(x, Door) for x in walls):
-            doors = [x for x in walls if isinstance(x, Door)]
-        if any(isinstance(x, WindowSegment) for x in walls):
-            windows = [x for x in walls if isinstance(x, WindowSegment)]
-        walls = [x for x in walls if isinstance(x, Wall)]
-
-    scale = 45
-    margin = 60
+def export_svg(filepath, rooms, b_width=40.0, b_height=30.0):
+    scale = min(35, max(8, int(1200 / max(b_width, b_height))))
+    margin = 50
     sw = int(b_width * scale + 2 * margin)
-    sh = int(b_height * scale + 2 * margin)
+    sh = int(b_height * scale + 2 * margin + 40)
 
     def tp(x, y):
         return margin + x * scale, margin + (b_height - y) * scale
 
+    total_area = sum(r.area for r in rooms)
+    b_area = b_width * b_height
+    b_sqft = b_area * 10.7639
+
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}"'
-        f' width="{sw}" height="{sh}" style="background:#f8fafc;font-family:Segoe UI,sans-serif;">',
+        f' width="{sw}" height="{sh}" style="background:#0f172a;font-family:Segoe UI,sans-serif;">',
+        '<style>.rl{font-size:12px;font-weight:bold;fill:#0f172a;text-anchor:middle}'
+        '.sl{font-size:9px;fill:#0369a1;text-anchor:middle}'
+        '.dl{font-size:9px;fill:#475569;text-anchor:middle}</style>',
+        f'<text x="{sw//2}" y="26" style="font-size:16px;font-weight:800;fill:#38bdf8;text-anchor:middle">'
+        f'ESPIDEA — 2D ARCHITECTURAL FLOOR PLAN</text>',
+        f'<text x="{sw//2}" y="42" style="font-size:11px;font-weight:600;fill:#94a3b8;text-anchor:middle">'
+        f'Outer Building Border: {b_width:.1f}m x {b_height:.1f}m ({b_area:,.0f} m² / {b_sqft:,.0f} sq ft) | Built Rooms: {len(rooms)}</text>',
     ]
 
-    # ① Render Walls
-    for w in walls:
-        x1, y1 = tp(w.x1, w.y1)
-        x2, y2 = tp(w.x2, w.y2)
-        wall_color = "#0f172a" if w.wall_type == "exterior" else "#334155"
-        stroke_w = 4.5 if w.wall_type == "exterior" else 3.0
-        lines.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
-                     f'stroke="{wall_color}" stroke-width="{stroke_w}" stroke-linecap="square"/>')
+    # Outer Building Interior Fill & Thick Outer Wall
+    bx, by = tp(0, b_height)
+    bw, bh = b_width * scale, b_height * scale
+    lines.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" '
+                 f'fill="#f8fafc" stroke="#0d47a1" stroke-width="4" rx="2"/>')
 
-    # ② Render Doors
-    for d in doors:
-        dw = d.width * scale
-        if d.orientation == "h":
-            hx, hy = tp(d.x, d.y)
-            ex = hx + dw
-            # Wall gap mask
-            lines.append(f'<line x1="{hx:.1f}" y1="{hy:.1f}" x2="{ex:.1f}" y2="{hy:.1f}" '
-                         f'stroke="#f8fafc" stroke-width="6"/>')
-            # Door leaf
-            lines.append(f'<line x1="{hx:.1f}" y1="{hy:.1f}" x2="{ex:.1f}" y2="{hy:.1f}" '
-                         f'stroke="#ef4444" stroke-width="2.5"/>')
-            sd = d.swing_dir
-            if sd > 0:
-                # Swing down
-                lines.append(f'<path d="M {ex:.1f} {hy:.1f} A {dw:.1f} {dw:.1f} 0 0 1 {hx:.1f} {hy + dw:.1f}" '
-                             f'stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>')
-            else:
-                # Swing up
-                lines.append(f'<path d="M {ex:.1f} {hy:.1f} A {dw:.1f} {dw:.1f} 0 0 0 {hx:.1f} {hy - dw:.1f}" '
-                             f'stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>')
-        else:
-            hx, hy = tp(d.x, d.y)
-            ey = hy + dw
-            # Wall gap mask
-            lines.append(f'<line x1="{hx:.1f}" y1="{hy:.1f}" x2="{hx:.1f}" y2="{ey:.1f}" '
-                         f'stroke="#f8fafc" stroke-width="6"/>')
-            # Door leaf
-            lines.append(f'<line x1="{hx:.1f}" y1="{hy:.1f}" x2="{hx:.1f}" y2="{ey:.1f}" '
-                         f'stroke="#ef4444" stroke-width="2.5"/>')
-            sd = d.swing_dir
-            if sd > 0:
-                # Swing right
-                lines.append(f'<path d="M {hx:.1f} {ey:.1f} A {dw:.1f} {dw:.1f} 0 0 0 {hx + dw:.1f} {hy:.1f}" '
-                             f'stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>')
-            else:
-                # Swing left
-                lines.append(f'<path d="M {hx:.1f} {ey:.1f} A {dw:.1f} {dw:.1f} 0 0 1 {hx - dw:.1f} {hy:.1f}" '
-                             f'stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>')
+    # Grid Lines (Light)
+    grid_step = 5 if max(b_width, b_height) > 60 else 1
+    for gx in range(0, int(b_width) + 1, grid_step * 5):
+        gx1, gy1 = tp(gx, 0)
+        gx2, gy2 = tp(gx, b_height)
+        lines.append(f'<line x1="{gx1}" y1="{gy1}" x2="{gx2}" y2="{gy2}" stroke="#e2e8f0" stroke-width="0.8"/>')
 
-    # ③ Render Windows
-    for w in windows:
-        if w.orientation == "h":
-            wx, wy = tp(w.x, w.y)
-            ww = w.width * scale
-            lines.append(f'<rect x="{wx:.1f}" y="{wy - 4:.1f}" width="{ww:.1f}" height="8" '
-                         f'fill="#bae6fd" stroke="#0284c7" stroke-width="2" rx="1"/>')
-            lines.append(f'<line x1="{wx:.1f}" y1="{wy:.1f}" x2="{wx + ww:.1f}" y2="{wy:.1f}" '
-                         f'stroke="#0284c7" stroke-width="1"/>')
-        else:
-            wx, wy = tp(w.x, w.y)
-            wh = w.width * scale
-            lines.append(f'<rect x="{wx - 4:.1f}" y="{wy:.1f}" width="8" height="{wh:.1f}" '
-                         f'fill="#bae6fd" stroke="#0284c7" stroke-width="2" rx="1"/>')
-            lines.append(f'<line x1="{wx:.1f}" y1="{wy:.1f}" x2="{wx:.1f}" y2="{wy + wh:.1f}" '
-                         f'stroke="#0284c7" stroke-width="1"/>')
+    for gy in range(0, int(b_height) + 1, grid_step * 5):
+        gx1, gy1 = tp(0, gy)
+        gx2, gy2 = tp(b_width, gy)
+        lines.append(f'<line x1="{gx1}" y1="{gy1}" x2="{gx2}" y2="{gy2}" stroke="#e2e8f0" stroke-width="0.8"/>')
+
+    # Rooms
+    for r in rooms:
+        rx, ry = tp(r.x, r.y + r.height)
+        rw, rh = r.width * scale, r.height * scale
+        lines.append(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" '
+                     f'fill="{r.color}" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>')
+        for sr in r.sub_rooms:
+            sx, sy = tp(sr.x, sr.y + sr.height)
+            sw2, sh2 = sr.width * scale, sr.height * scale
+            lines.append(f'<rect x="{sx}" y="{sy}" width="{sw2}" height="{sh2}" '
+                         f'fill="{sr.color}" stroke="#2563eb" stroke-width="1.2" '
+                         f'stroke-dasharray="3 3"/>')
+            if sw2 >= 30 and sh2 >= 15:
+                lines.append(f'<text x="{sx+sw2/2:.1f}" y="{sy+sh2/2+3:.1f}" class="sl">'
+                             f'{sr.name}</text>')
+        if rw >= 30 and rh >= 20:
+            lines.append(f'<text x="{rx+rw/2:.1f}" y="{ry+rh/2-3:.1f}" class="rl">{r.name}</text>')
+            lines.append(f'<text x="{rx+rw/2:.1f}" y="{ry+rh/2+9:.1f}" class="dl">'
+                         f'{r.width:.1f}m x {r.height:.1f}m  |  {r.area:.1f} m²</text>')
 
     lines.append('</svg>')
 

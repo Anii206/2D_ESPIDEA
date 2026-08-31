@@ -1,6 +1,7 @@
-# ESPIDEA — Architectural Floor Plan Studio (PyQt6)
+# ESPIDEA — Interactive 2D Architectural Drafting & Floor Plan Studio (PyQt6)
 
-A professional High-DPI 2D Architectural Floor Plan Studio and Desktop Application built with Python and **PyQt6**.
+A professional High-DPI 2D Architectural Studio and Desktop Application built with Python and **PyQt6**.
+Start from a clean slate outer building shell, set custom building boundaries, interactively drag-and-draw rooms with live dimensions, create sub-room partitions, place doors and windows, and save/load your designs.
 
 ---
 
