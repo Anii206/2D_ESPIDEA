@@ -1,9 +1,4 @@
-"""
-PyQt6 Main Window Controller
-Integrates interactive canvas drafting, outer building border management,
-room drawing/editing, JSON project persistence, SVG exporting, and keyboard shortcuts.
-"""
-
+import os
 import json
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
@@ -29,11 +24,25 @@ class PyQtFloorPlanApp(QMainWindow):
         self.resize(1440, 860)
         self.setMinimumSize(1100, 720)
 
-        # Load Starting Layout (Clean Slate)
-        self.rooms, self.doors, self.windows, self.furniture = build_floor_data()
-
+        # Build UI layout
         self._build_ui()
         self._connect_signals()
+
+        # Load Saved Layout if available, otherwise blank clean slate
+        if os.path.exists("my_building_layout.json"):
+            try:
+                with open("my_building_layout.json", "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                self.canvas.b_width = float(data.get("building_width", 160.0))
+                self.canvas.b_height = float(data.get("building_height", 100.0))
+                self.rooms = [Room.from_dict(r) for r in data.get("rooms", [])]
+                self.doors = [Door.from_dict(d) for d in data.get("doors", [])]
+                self.windows = [WindowSegment.from_dict(w) for w in data.get("windows", [])]
+                self.furniture = [Furniture.from_dict(f) for f in data.get("furniture", [])]
+            except Exception:
+                self.rooms, self.doors, self.windows, self.furniture = build_floor_data()
+        else:
+            self.rooms, self.doors, self.windows, self.furniture = build_floor_data()
 
         # Pass data to canvas & sidebar
         self.canvas.set_data(self.rooms, self.doors, self.windows, self.furniture)
@@ -51,8 +60,8 @@ class PyQtFloorPlanApp(QMainWindow):
         self.sidebar = PyQtSidebar()
         main_layout.addWidget(self.sidebar)
 
-        # Canvas (Default clean building: 40.0m x 30.0m)
-        self.canvas = ArchitecturalCanvas(b_width=40.0, b_height=30.0)
+        # Canvas (Default large scale masterplan: 160.0m x 100.0m)
+        self.canvas = ArchitecturalCanvas(b_width=160.0, b_height=100.0)
         main_layout.addWidget(self.canvas, stretch=1)
 
         # Toolbar
@@ -130,7 +139,9 @@ class PyQtFloorPlanApp(QMainWindow):
         self.sidebar.layerToggled.connect(self.canvas.set_toggle)
         self.sidebar.toolModeChanged.connect(self.canvas.set_tool_mode)
         self.sidebar.categoryChanged.connect(self._on_category_changed)
+        self.sidebar.snapChanged.connect(self.canvas.set_snap_grid)
         self.sidebar.buildingSizeRequested.connect(self._change_building_border)
+        self.sidebar.buildingSizeChanged.connect(self._on_sidebar_building_size_changed)
         self.sidebar.addRoomRequested.connect(self._add_room_dialog)
         self.sidebar.editRoomRequested.connect(self._edit_selected_room)
         self.sidebar.deleteRoomRequested.connect(self.canvas.delete_selected)
@@ -144,6 +155,8 @@ class PyQtFloorPlanApp(QMainWindow):
         self.canvas.roomSelected.connect(self._on_canvas_room_selected)
         self.canvas.roomCreated.connect(self._on_canvas_room_created)
         self.canvas.roomModified.connect(self._on_canvas_room_modified)
+        self.canvas.roomModifiedDone.connect(self._on_canvas_room_modified_done)
+        self.canvas.buildingResized.connect(self._on_canvas_building_resized)
         self.canvas.statusMessage.connect(self.status_bar.showMessage)
 
     def _set_mode(self, mode):
@@ -164,15 +177,26 @@ class PyQtFloorPlanApp(QMainWindow):
         self.sidebar.update_metrics(self.canvas.b_width, self.canvas.b_height, self.rooms)
         self.sidebar.populate_tree(self.rooms)
 
+    def _on_canvas_building_resized(self, w, h):
+        self.sidebar.update_metrics(w, h, self.rooms)
+
+    def _on_sidebar_building_size_changed(self, w, h):
+        self.canvas.set_building_size(w, h, auto_fit=False)
+        self.sidebar.update_metrics(w, h, self.rooms)
+
     def _on_canvas_room_selected(self, room):
         if room:
             sqft = round(room.area * 10.7639, 1)
             msg = f"Selected: {room.name}  |  Position: ({room.x:.1f}m, {room.y:.1f}m)  |  Size: {room.width:.1f}m x {room.height:.1f}m  |  Area: {room.area} m² ({sqft} sq ft)  |  Category: {room.category}"
             self.status_bar.showMessage(msg)
-            # Sync sidebar tree selection
+            # Sync sidebar tree selection without emitting recursive signals
             if room in self.rooms:
                 idx = self.rooms.index(room)
-                self.sidebar.tree.setCurrentItem(self.sidebar.tree.topLevelItem(idx))
+                self.sidebar.tree.blockSignals(True)
+                item = self.sidebar.tree.topLevelItem(idx)
+                if item:
+                    self.sidebar.tree.setCurrentItem(item)
+                self.sidebar.tree.blockSignals(False)
         else:
             self.status_bar.showMessage("Clean Canvas Ready. Drag to draw rooms, or click 'Outer Border' to configure building size.")
 
@@ -181,6 +205,15 @@ class PyQtFloorPlanApp(QMainWindow):
         self._on_canvas_room_selected(room)
 
     def _on_canvas_room_modified(self, room):
+        # Ultra-smooth live metric update during drag (does not rebuild tree mid-drag)
+        self.sidebar.update_metrics(self.canvas.b_width, self.canvas.b_height, self.rooms)
+        if room:
+            sqft = round(room.area * 10.7639, 1)
+            msg = f"Selected: {room.name}  |  Position: ({room.x:.1f}m, {room.y:.1f}m)  |  Size: {room.width:.1f}m x {room.height:.1f}m  |  Area: {room.area} m² ({sqft} sq ft)  |  Category: {room.category}"
+            self.status_bar.showMessage(msg)
+
+    def _on_canvas_room_modified_done(self, room):
+        # Refresh tree only when drag/resize is finished
         self._refresh_ui_state()
         if room:
             self._on_canvas_room_selected(room)
@@ -201,7 +234,7 @@ class PyQtFloorPlanApp(QMainWindow):
                                     f"Building footprint resized to {dialog.new_w:.1f}m wide x {dialog.new_h:.1f}m deep ({dialog.new_w*dialog.new_h:,.0f} m²).")
 
     def _add_room_dialog(self):
-        dialog = PyQtAddRoomDialog(self, default_w=min(self.canvas.b_width, 10.0), default_h=min(self.canvas.b_height, 8.0))
+        dialog = PyQtAddRoomDialog(self, default_w=min(self.canvas.b_width, 6.0), default_h=min(self.canvas.b_height, 5.0))
         if dialog.exec() == PyQtAddRoomDialog.DialogCode.Accepted and dialog.created_room:
             self.rooms.append(dialog.created_room)
             self.canvas.sel_room = dialog.created_room

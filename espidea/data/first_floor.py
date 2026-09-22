@@ -7,8 +7,8 @@ ready for interactive user creation and architectural drafting.
 from ..models.room import Room, SubRoom
 from ..models.elements import Door, WindowSegment, Furniture
 
-CAMPUS_WIDTH  = 40.0
-CAMPUS_HEIGHT = 30.0
+CAMPUS_WIDTH  = 160.0
+CAMPUS_HEIGHT = 100.0
 
 def build_floor_data():
     """

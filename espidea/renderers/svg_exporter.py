@@ -4,8 +4,8 @@ Renders crisp vector SVG architectural plans with outer building boundary,
 rooms, sub-rooms, and dimensional labels.
 """
 
-def export_svg(filepath, rooms, b_width=40.0, b_height=30.0):
-    scale = min(35, max(8, int(1200 / max(b_width, b_height))))
+def export_svg(filepath, rooms, b_width=160.0, b_height=100.0):
+    scale = min(35, max(1, int(1400 / max(b_width, b_height))))
     margin = 50
     sw = int(b_width * scale + 2 * margin)
     sh = int(b_height * scale + 2 * margin + 40)
@@ -16,6 +16,13 @@ def export_svg(filepath, rooms, b_width=40.0, b_height=30.0):
     total_area = sum(r.area for r in rooms)
     b_area = b_width * b_height
     b_sqft = b_area * 10.7639
+    b_ha = b_area / 10000.0
+    b_acres = b_area / 4046.86
+
+    if b_area >= 10000:
+        area_str = f"{b_width:.1f}m x {b_height:.1f}m ({b_area:,.0f} m² / {b_ha:.2f} ha / {b_acres:.1f} acres)"
+    else:
+        area_str = f"{b_width:.1f}m x {b_height:.1f}m ({b_area:,.0f} m² / {b_sqft:,.0f} sq ft)"
 
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}"'
@@ -24,9 +31,9 @@ def export_svg(filepath, rooms, b_width=40.0, b_height=30.0):
         '.sl{font-size:9px;fill:#0369a1;text-anchor:middle}'
         '.dl{font-size:9px;fill:#475569;text-anchor:middle}</style>',
         f'<text x="{sw//2}" y="26" style="font-size:16px;font-weight:800;fill:#38bdf8;text-anchor:middle">'
-        f'ESPIDEA — 2D ARCHITECTURAL FLOOR PLAN</text>',
+        f'ESPIDEA — 2D ARCHITECTURAL FLOOR PLAN & MASTER PLAN</text>',
         f'<text x="{sw//2}" y="42" style="font-size:11px;font-weight:600;fill:#94a3b8;text-anchor:middle">'
-        f'Outer Building Border: {b_width:.1f}m x {b_height:.1f}m ({b_area:,.0f} m² / {b_sqft:,.0f} sq ft) | Built Rooms: {len(rooms)}</text>',
+        f'Outer Boundary: {area_str} | Built Rooms: {len(rooms)}</text>',
     ]
 
     # Outer Building Interior Fill & Thick Outer Wall
@@ -36,13 +43,14 @@ def export_svg(filepath, rooms, b_width=40.0, b_height=30.0):
                  f'fill="#f8fafc" stroke="#0d47a1" stroke-width="4" rx="2"/>')
 
     # Grid Lines (Light)
-    grid_step = 5 if max(b_width, b_height) > 60 else 1
-    for gx in range(0, int(b_width) + 1, grid_step * 5):
+    max_dim = max(b_width, b_height)
+    grid_step = 25 if max_dim > 300 else (10 if max_dim > 100 else (5 if max_dim > 40 else 1))
+    for gx in range(0, int(b_width) + 1, grid_step):
         gx1, gy1 = tp(gx, 0)
         gx2, gy2 = tp(gx, b_height)
         lines.append(f'<line x1="{gx1}" y1="{gy1}" x2="{gx2}" y2="{gy2}" stroke="#e2e8f0" stroke-width="0.8"/>')
 
-    for gy in range(0, int(b_height) + 1, grid_step * 5):
+    for gy in range(0, int(b_height) + 1, grid_step):
         gx1, gy1 = tp(0, gy)
         gx2, gy2 = tp(b_width, gy)
         lines.append(f'<line x1="{gx1}" y1="{gy1}" x2="{gx2}" y2="{gy2}" stroke="#e2e8f0" stroke-width="0.8"/>')

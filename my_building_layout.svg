@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1090" width="1100" height="1090" style="background:#0f172a;font-family:Segoe UI,sans-serif;">
+<style>.rl{font-size:12px;font-weight:bold;fill:#0f172a;text-anchor:middle}.sl{font-size:9px;fill:#0369a1;text-anchor:middle}.dl{font-size:9px;fill:#475569;text-anchor:middle}</style>
+<text x="550" y="26" style="font-size:16px;font-weight:800;fill:#38bdf8;text-anchor:middle">ESPIDEA — 2D ARCHITECTURAL FLOOR PLAN & MASTER PLAN</text>
+<text x="550" y="42" style="font-size:11px;font-weight:600;fill:#94a3b8;text-anchor:middle">Outer Boundary: 500.0m x 475.0m (237,500 m² / 23.75 ha / 58.7 acres) | Built Rooms: 27</text>
+<rect x="50" y="50.0" width="1000.0" height="950.0" fill="#f8fafc" stroke="#0d47a1" stroke-width="4" rx="2"/>
+<line x1="50" y1="1000.0" x2="50" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="100" y1="1000.0" x2="100" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="150" y1="1000.0" x2="150" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="200" y1="1000.0" x2="200" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="250" y1="1000.0" x2="250" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="300" y1="1000.0" x2="300" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="350" y1="1000.0" x2="350" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="400" y1="1000.0" x2="400" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="450" y1="1000.0" x2="450" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="500" y1="1000.0" x2="500" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="550" y1="1000.0" x2="550" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="600" y1="1000.0" x2="600" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="650" y1="1000.0" x2="650" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="700" y1="1000.0" x2="700" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="750" y1="1000.0" x2="750" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="800" y1="1000.0" x2="800" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="850" y1="1000.0" x2="850" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="900" y1="1000.0" x2="900" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="950" y1="1000.0" x2="950" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="1000" y1="1000.0" x2="1000" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="1050" y1="1000.0" x2="1050" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="1000.0" x2="1050.0" y2="1000.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="950.0" x2="1050.0" y2="950.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="900.0" x2="1050.0" y2="900.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="850.0" x2="1050.0" y2="850.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="800.0" x2="1050.0" y2="800.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="750.0" x2="1050.0" y2="750.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="700.0" x2="1050.0" y2="700.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="650.0" x2="1050.0" y2="650.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="600.0" x2="1050.0" y2="600.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="550.0" x2="1050.0" y2="550.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="500.0" x2="1050.0" y2="500.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="450.0" x2="1050.0" y2="450.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="400.0" x2="1050.0" y2="400.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="350.0" x2="1050.0" y2="350.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="300.0" x2="1050.0" y2="300.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="250.0" x2="1050.0" y2="250.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="200.0" x2="1050.0" y2="200.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="150.0" x2="1050.0" y2="150.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="100.0" x2="1050.0" y2="100.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<line x1="50" y1="50.0" x2="1050.0" y2="50.0" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="52.0" y="198.0" width="98.0" height="50.0" fill="#ecfdf5" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="101.0" y="220.0" class="rl">Reception</text>
+<text x="101.0" y="232.0" class="dl">49.0m x 25.0m  |  1225.0 m²</text>
+<rect x="200.0" y="200.0" width="100.0" height="48.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="250.0" y="221.0" class="rl">Principle</text>
+<text x="250.0" y="233.0" class="dl">50.0m x 24.0m  |  1200.0 m²</text>
+<rect x="350.0" y="198.0" width="150.0" height="50.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="425.0" y="220.0" class="rl">Admin Office</text>
+<text x="425.0" y="232.0" class="dl">75.0m x 25.0m  |  1875.0 m²</text>
+<rect x="350.0" y="450.0" width="102.0" height="98.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="401.0" y="496.0" class="rl">Room 1</text>
+<text x="401.0" y="508.0" class="dl">51.0m x 49.0m  |  2499.0 m²</text>
+<rect x="50.0" y="298.0" width="150.0" height="100.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="125.0" y="345.0" class="rl">Room 1</text>
+<text x="125.0" y="357.0" class="dl">75.0m x 50.0m  |  3750.0 m²</text>
+<rect x="252.0" y="298.0" width="150.0" height="100.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="327.0" y="345.0" class="rl">Room 1</text>
+<text x="327.0" y="357.0" class="dl">75.0m x 50.0m  |  3750.0 m²</text>
+<rect x="450.0" y="300.0" width="50.0" height="100.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="475.0" y="347.0" class="rl">Room 1</text>
+<text x="475.0" y="359.0" class="dl">25.0m x 50.0m  |  1250.0 m²</text>
+<rect x="100.0" y="448.0" width="100.0" height="50.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="150.0" y="470.0" class="rl">Room 1</text>
+<text x="150.0" y="482.0" class="dl">50.0m x 25.0m  |  1250.0 m²</text>
+<rect x="250.0" y="448.0" width="50.0" height="50.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="275.0" y="470.0" class="rl">Room 1</text>
+<text x="275.0" y="482.0" class="dl">25.0m x 25.0m  |  625.0 m²</text>
+<rect x="550.0" y="200.0" width="100.0" height="150.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="600.0" y="272.0" class="rl">Room 1</text>
+<text x="600.0" y="284.0" class="dl">50.0m x 75.0m  |  3750.0 m²</text>
+<rect x="502.0" y="448.0" width="198.0" height="100.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="601.0" y="495.0" class="rl">Room 1</text>
+<text x="601.0" y="507.0" class="dl">99.0m x 50.0m  |  4950.0 m²</text>
+<rect x="50.0" y="550.0" width="150.0" height="100.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="125.0" y="597.0" class="rl">Room 1</text>
+<text x="125.0" y="609.0" class="dl">75.0m x 50.0m  |  3750.0 m²</text>
+<rect x="50.0" y="700.0" width="200.0" height="100.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="150.0" y="747.0" class="rl">Room 1</text>
+<text x="150.0" y="759.0" class="dl">100.0m x 50.0m  |  5000.0 m²</text>
+<rect x="252.0" y="602.0" width="150.0" height="50.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="327.0" y="624.0" class="rl">Room 1</text>
+<text x="327.0" y="636.0" class="dl">75.0m x 25.0m  |  1875.0 m²</text>
+<rect x="500.0" y="600.0" width="148.0" height="100.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="574.0" y="647.0" class="rl">Room 1</text>
+<text x="574.0" y="659.0" class="dl">74.0m x 50.0m  |  3700.0 m²</text>
+<rect x="100.0" y="50.0" width="150.0" height="96.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="175.0" y="95.0" class="rl">Room 1</text>
+<text x="175.0" y="107.0" class="dl">75.0m x 48.0m  |  3600.0 m²</text>
+<rect x="314.0" y="752.0" width="102.0" height="148.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="365.0" y="823.0" class="rl">Room 1</text>
+<text x="365.0" y="835.0" class="dl">51.0m x 74.0m  |  3774.0 m²</text>
+<rect x="350.0" y="52.0" width="250.0" height="96.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="475.0" y="97.0" class="rl">Room 1</text>
+<text x="475.0" y="109.0" class="dl">125.0m x 48.0m  |  6000.0 m²</text>
+<rect x="52.0" y="898.0" width="148.0" height="98.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="126.0" y="944.0" class="rl">Room 1</text>
+<text x="126.0" y="956.0" class="dl">74.0m x 49.0m  |  3626.0 m²</text>
+<rect x="300.0" y="950.0" width="300.0" height="48.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="450.0" y="971.0" class="rl">Room 1</text>
+<text x="450.0" y="983.0" class="dl">150.0m x 24.0m  |  3600.0 m²</text>
+<rect x="498.0" y="750.0" width="404.0" height="148.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="700.0" y="821.0" class="rl">Room 1</text>
+<text x="700.0" y="833.0" class="dl">202.0m x 74.0m  |  14948.0 m²</text>
+<rect x="752.0" y="500.0" width="200.0" height="200.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="852.0" y="597.0" class="rl">Room 1</text>
+<text x="852.0" y="609.0" class="dl">100.0m x 100.0m  |  10000.0 m²</text>
+<rect x="740.0" y="212.0" width="250.0" height="200.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="865.0" y="309.0" class="rl">Room 1</text>
+<text x="865.0" y="321.0" class="dl">125.0m x 100.0m  |  12500.0 m²</text>
+<rect x="652.0" y="950.0" width="298.0" height="50.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="801.0" y="972.0" class="rl">Room 1</text>
+<text x="801.0" y="984.0" class="dl">149.0m x 25.0m  |  3725.0 m²</text>
+<rect x="950.0" y="800.0" width="52.0" height="50.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="976.0" y="822.0" class="rl">Room 1</text>
+<text x="976.0" y="834.0" class="dl">26.0m x 25.0m  |  650.0 m²</text>
+<rect x="700.0" y="50.0" width="100.0" height="100.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="750.0" y="97.0" class="rl">Room 1</text>
+<text x="750.0" y="109.0" class="dl">50.0m x 50.0m  |  2500.0 m²</text>
+<rect x="898.0" y="52.0" width="102.0" height="98.0" fill="#f5f3ff" stroke="#1e3a8a" stroke-width="2.5" rx="2"/>
+<text x="949.0" y="98.0" class="rl">Room 1</text>
+<text x="949.0" y="110.0" class="dl">51.0m x 49.0m  |  2499.0 m²</text>
+</svg>

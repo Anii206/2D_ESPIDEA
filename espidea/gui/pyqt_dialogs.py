@@ -64,7 +64,7 @@ DIALOG_STYLE = """
 
 class PyQtAddRoomDialog(QDialog):
     """Dialog to create a new room with custom dimensions, position, category & color."""
-    def __init__(self, parent=None, default_x=0.0, default_y=0.0, default_w=10.0, default_h=8.0):
+    def __init__(self, parent=None, default_x=0.0, default_y=0.0, default_w=6.0, default_h=5.0):
         super().__init__(parent)
         self.setWindowTitle("Add Room / Department")
         self.setFixedSize(360, 400)
@@ -209,7 +209,7 @@ class PyQtBuildingBorderDialog(QDialog):
     def __init__(self, current_w, current_h, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Building Footprint & Outer Border Settings")
-        self.setFixedSize(380, 320)
+        self.setFixedSize(420, 360)
         self.setStyleSheet(DIALOG_STYLE)
 
         self.new_w = current_w
@@ -219,7 +219,7 @@ class PyQtBuildingBorderDialog(QDialog):
     def _build_ui(self):
         layout = QVBoxLayout(self)
 
-        info = QLabel("Configure the total outer building footprint dimensions.\nAll rooms will be placed inside this outer boundary.")
+        info = QLabel("Configure the total outer building / campus footprint dimensions.\nSupports large-scale masterplans and campuses from 10m to 10,000m.")
         info.setStyleSheet("color: #94a3b8; font-size: 11px; margin-bottom: 8px;")
         layout.addWidget(info)
 
@@ -230,10 +230,14 @@ class PyQtBuildingBorderDialog(QDialog):
 
         self.preset_cb = QComboBox()
         self.preset_cb.addItem("Custom Size")
-        self.preset_cb.addItem("Small Building (30.0m x 20.0m = 600 m²)")
+        self.preset_cb.addItem("Campus Master Plan (160.0m x 100.0m = 16,000 m²)")
+        self.preset_cb.addItem("Mega Campus Block (300.0m x 200.0m = 60,000 m² / 6.0 ha)")
+        self.preset_cb.addItem("Regional Township Master Plan (500.0m x 350.0m = 175,000 m²)")
+        self.preset_cb.addItem("Mega District Plan (1,000.0m x 800.0m = 800,000 m² / 80 ha)")
+        self.preset_cb.addItem("Large Academic Complex (80.0m x 50.0m = 4,000 m²)")
         self.preset_cb.addItem("Medium Academic Complex (50.0m x 35.0m = 1,750 m²)")
-        self.preset_cb.addItem("Large Campus Block (80.0m x 50.0m = 4,000 m²)")
-        self.preset_cb.addItem("Grand Master Plan (160.0m x 100.0m = 16,000 m²)")
+        self.preset_cb.addItem("Standard Building (40.0m x 30.0m = 1,200 m²)")
+        self.preset_cb.addItem("Small Building (30.0m x 20.0m = 600 m²)")
         self.preset_cb.currentIndexChanged.connect(self._on_preset_change)
 
         form.addRow("Preset Footprint:", self.preset_cb)
@@ -257,10 +261,14 @@ class PyQtBuildingBorderDialog(QDialog):
     def _on_preset_change(self, idx):
         presets = [
             None,
-            (30.0, 20.0),
-            (50.0, 35.0),
-            (80.0, 50.0),
             (160.0, 100.0),
+            (300.0, 200.0),
+            (500.0, 350.0),
+            (1000.0, 800.0),
+            (80.0, 50.0),
+            (50.0, 35.0),
+            (40.0, 30.0),
+            (30.0, 20.0),
         ]
         if 0 < idx < len(presets) and presets[idx]:
             w, h = presets[idx]
@@ -300,8 +308,8 @@ class PyQtAddSubRoomDialog(QDialog):
         self.name_ent = QLineEdit("Partition / Sub-Zone")
         self.x_ent = QLineEdit(f"{self.room.x:.1f}")
         self.y_ent = QLineEdit(f"{self.room.y:.1f}")
-        self.w_ent = QLineEdit(f"{min(self.room.width, 4.0):.1f}")
-        self.h_ent = QLineEdit(f"{min(self.room.height, 3.0):.1f}")
+        self.w_ent = QLineEdit(f"{min(self.room.width, 3.0):.1f}")
+        self.h_ent = QLineEdit(f"{min(self.room.height, 2.5):.1f}")
         self.cat_ent = QLineEdit("Partition")
 
         form.addRow("Sub-Room Name:", self.name_ent)

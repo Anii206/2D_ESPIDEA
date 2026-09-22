@@ -8,14 +8,17 @@ Project Save/Load, Layer Toggles, and Real-Time Tree Inspection.
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QFrame, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox, QPushButton,
-    QTreeWidget, QTreeWidgetItem, QHeaderView, QComboBox, QButtonGroup, QRadioButton
+    QTreeWidget, QTreeWidgetItem, QHeaderView, QComboBox, QButtonGroup, QRadioButton,
+    QDoubleSpinBox
 )
 
 class PyQtSidebar(QFrame):
     layerToggled = pyqtSignal(str, bool)
     toolModeChanged = pyqtSignal(str)
     categoryChanged = pyqtSignal(str)
+    snapChanged = pyqtSignal(float)
     buildingSizeRequested = pyqtSignal()
+    buildingSizeChanged = pyqtSignal(float, float)
     addRoomRequested = pyqtSignal()
     editRoomRequested = pyqtSignal()
     deleteRoomRequested = pyqtSignal()
@@ -37,6 +40,16 @@ class PyQtSidebar(QFrame):
             }
             QLabel {
                 color: #f8fafc;
+                font-family: 'Segoe UI';
+            }
+            QDoubleSpinBox {
+                background-color: #0f172a;
+                color: #38bdf8;
+                border: 1px solid #334155;
+                border-radius: 4px;
+                padding: 3px 5px;
+                font-size: 11px;
+                font-weight: bold;
                 font-family: 'Segoe UI';
             }
             QRadioButton {
@@ -151,15 +164,46 @@ class PyQtSidebar(QFrame):
         self.card.setStyleSheet("background-color: #0f172a; border-radius: 6px; padding: 6px;")
         card_layout = QVBoxLayout(self.card)
         card_layout.setContentsMargins(8, 6, 8, 6)
-        card_layout.setSpacing(2)
+        card_layout.setSpacing(4)
 
-        card_title = QLabel("Building Footprint & Metrics")
+        card_title = QLabel("Building Footprint & Area")
         card_title.setStyleSheet("font-size: 11px; font-weight: bold; color: #f8fafc;")
         card_layout.addWidget(card_title)
+
+        # Direct Length / Width Adjustment Controls
+        size_row = QHBoxLayout()
+        w_lbl = QLabel("Width:")
+        w_lbl.setStyleSheet("font-size: 10px; color: #94a3b8; font-weight: bold;")
+        self.w_spin = QDoubleSpinBox()
+        self.w_spin.setRange(5.0, 10000.0)
+        self.w_spin.setSingleStep(5.0)
+        self.w_spin.setSuffix(" m")
+        self.w_spin.setValue(160.0)
+        self.w_spin.valueChanged.connect(self._on_spin_size_changed)
+
+        h_lbl = QLabel("Depth:")
+        h_lbl.setStyleSheet("font-size: 10px; color: #94a3b8; font-weight: bold;")
+        self.h_spin = QDoubleSpinBox()
+        self.h_spin.setRange(5.0, 10000.0)
+        self.h_spin.setSingleStep(5.0)
+        self.h_spin.setSuffix(" m")
+        self.h_spin.setValue(100.0)
+        self.h_spin.valueChanged.connect(self._on_spin_size_changed)
+
+        size_row.addWidget(w_lbl)
+        size_row.addWidget(self.w_spin)
+        size_row.addWidget(h_lbl)
+        size_row.addWidget(self.h_spin)
+        card_layout.addLayout(size_row)
 
         self.metrics_lbl = QLabel("")
         self.metrics_lbl.setStyleSheet("font-size: 10px; color: #94a3b8;")
         card_layout.addWidget(self.metrics_lbl)
+
+        drag_hint = QLabel("💡 Tip: Drag the blue boundary handles on canvas to resize area anytime.")
+        drag_hint.setStyleSheet("font-size: 9px; color: #38bdf8; font-style: italic;")
+        card_layout.addWidget(drag_hint)
+
         layout.addWidget(self.card)
 
         # Drawing Tool Mode Section
@@ -195,6 +239,23 @@ class PyQtSidebar(QFrame):
         self.cat_combo.currentTextChanged.connect(self.categoryChanged.emit)
         cat_layout.addWidget(self.cat_combo)
         layout.addLayout(cat_layout)
+
+        # Snap Grid Selector for scale precision
+        snap_layout = QHBoxLayout()
+        snap_lbl = QLabel("Grid Snap:")
+        snap_lbl.setStyleSheet("font-size: 11px; color: #94a3b8; font-weight: bold;")
+        snap_layout.addWidget(snap_lbl)
+
+        self.snap_combo = QComboBox()
+        self.snap_combo.addItem("1.0m (Standard)", 1.0)
+        self.snap_combo.addItem("0.5m (Fine)", 0.5)
+        self.snap_combo.addItem("2.0m", 2.0)
+        self.snap_combo.addItem("5.0m (Large)", 5.0)
+        self.snap_combo.addItem("10.0m (Masterplan)", 10.0)
+        self.snap_combo.addItem("Free / Off (0.1m)", 0.1)
+        self.snap_combo.currentIndexChanged.connect(self._on_snap_changed)
+        snap_layout.addWidget(self.snap_combo)
+        layout.addLayout(snap_layout)
 
         # Primary Action Buttons
         btn_grid1 = QHBoxLayout()
@@ -282,16 +343,45 @@ class PyQtSidebar(QFrame):
         if checked:
             self.toolModeChanged.emit(mode_id)
 
+    def _on_snap_changed(self, idx):
+        val = self.snap_combo.currentData()
+        if val is not None:
+            self.snapChanged.emit(float(val))
+
+    def _on_spin_size_changed(self):
+        w = self.w_spin.value()
+        h = self.h_spin.value()
+        self.buildingSizeChanged.emit(w, h)
+
     def update_metrics(self, b_width, b_height, rooms):
+        # Update spinboxes without feedback loop
+        self.w_spin.blockSignals(True)
+        self.h_spin.blockSignals(True)
+        self.w_spin.setValue(float(b_width))
+        self.h_spin.setValue(float(b_height))
+        self.w_spin.blockSignals(False)
+        self.h_spin.blockSignals(False)
+
         total_rooms = len(rooms)
         total_sub   = sum(len(r.sub_rooms) for r in rooms)
         total_area  = round(sum(r.area for r in rooms), 1)
         b_area      = round(b_width * b_height, 1)
         b_sqft      = round(b_area * 10.7639, 0)
+        area_ha     = b_area / 10000.0
+        area_acres  = b_area / 4046.86
+
+        if b_area >= 10000:
+            area_str = f"{b_area:,.0f} m² ({area_ha:.2f} ha / {area_acres:.1f} acres)"
+        else:
+            area_str = f"{b_area:,.0f} m² ({b_sqft:,.0f} sq ft)"
+
+        pct = (total_area / max(1.0, b_area)) * 100.0
+
         self.metrics_lbl.setText(
-            f"Outer Border: {b_width:.1f}m x {b_height:.1f}m ({b_area:,.0f} m²)\n"
-            f"Built Rooms: {total_rooms} | Sub-Partitions: {total_sub}\n"
-            f"Occupied Area: {total_area} m² / {b_area} m²"
+            f"Boundary: {b_width:,.1f}m x {b_height:,.1f}m\n"
+            f"Total Area: {area_str}\n"
+            f"Built Rooms: {total_rooms} | Partitions: {total_sub}\n"
+            f"Occupied Coverage: {total_area:,.1f} m² ({pct:.1f}%)"
         )
 
     def populate_tree(self, rooms):

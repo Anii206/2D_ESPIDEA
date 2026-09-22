@@ -14,7 +14,7 @@ def main():
     rooms, doors, windows, furniture = build_floor_data()
 
     output_svg = "first_floor_architectural_plan.svg"
-    export_svg(output_svg, rooms, b_width=40.0, b_height=30.0)
+    export_svg(output_svg, rooms, b_width=160.0, b_height=100.0)
     print(f"✅ Successfully exported vector SVG plan: {output_svg}")
 
 if __name__ == "__main__":
