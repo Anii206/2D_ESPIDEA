@@ -1,19 +1,16 @@
 """
 ESPIDEA - Clean Slate Building Structure Data Builder
-Starting state: Single outer building rectangular shell with no pre-filled rooms,
-ready for interactive user creation and architectural drafting.
+Starting state: Realistic 120.0m x 90.0m ground floor outer building shell,
+ready for interactive room drawing, corridor placement, and BLE beacon door mapping.
 """
 
-from ..models.room import Room, SubRoom
-from ..models.elements import Door, WindowSegment, Furniture
-
-CAMPUS_WIDTH  = 160.0
-CAMPUS_HEIGHT = 100.0
+CAMPUS_WIDTH  = 120.0
+CAMPUS_HEIGHT = 90.0
 
 def build_floor_data():
     """
-    Returns empty room and element lists for a clean blank canvas.
-    Users can interactively draw, partition, and design their own rooms and layout.
+    Returns initial collections for a clean blank canvas.
+    Users can interactively draw rooms, corridors, partitions, and doors.
     """
     rooms     = []
     doors     = []
